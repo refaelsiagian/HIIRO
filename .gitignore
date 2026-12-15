@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+/laporan
 
 # next.js
 /.next/

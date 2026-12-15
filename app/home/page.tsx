@@ -1,69 +1,117 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { BookOpen, HelpCircle, Users } from 'lucide-react';
 import { createClient } from '../../lib/supabase/client';
-import { 
-    checkAccountSyncStatus, 
-    loadCloudProgressIntoStore, 
-    transferLocalProgressToCloud, 
+import { ensureUserProfile } from '../../lib/supabase/profiles';
+import {
+    checkAccountSyncStatus,
+    loadCloudProgressIntoStore,
+    transferLocalProgressToCloud,
     startAnewFresh,
-    restoreGuestData 
+    restoreGuestData,
+    ensureGuestProgressBackedUp,
+    markAuthenticatedMode,
 } from '../../lib/supabase/syncProgress';
 import { SyncConfirmModal } from '../components/SyncConfirmModal';
+import { GuideModal } from '../components/GuideModal';
 import { useGameStore } from '../store/useGameStore';
+import { computeCategoryMetrics } from '../utils/curriculumStats';
 import type { User } from '@supabase/supabase-js';
 
-const HomePage: React.FC = () => {
+const HomeContent: React.FC = () => {
     const router = useRouter();
-    const supabase = createClient();
+    const searchParams = useSearchParams();
+    const isStudentPreview = searchParams.get('preview') === 'student';
+
+    const supabase = useMemo(() => createClient(), []);
     const [user, setUser] = useState<User | null>(null);
+    const [isTeacher, setIsTeacher] = useState(false);
     const [loading, setLoading] = useState(true);
     const [showSyncModal, setShowSyncModal] = useState(false);
+    const [showGuide, setShowGuide] = useState(false);
 
     const progress = useGameStore(state => state.progress);
     const petals = useGameStore(state => state.petals);
     const highestPetals = useGameStore(state => state.highestPetals);
 
-    const handleSyncStatus = async () => {
-        const status = await checkAccountSyncStatus();
-        if (status === 'existing') {
-            await loadCloudProgressIntoStore();
-        } else if (status === 'new_with_local_data') {
-            setShowSyncModal(true);
-        }
-    };
+    const handleAuthenticatedUser = useCallback(
+        async (authUser: User): Promise<boolean> => {
+            const { profile } = await ensureUserProfile(supabase, authUser);
+            const teacherRole = profile.role === 'teacher';
+            setIsTeacher(teacherRole);
+
+            if (teacherRole && !isStudentPreview) {
+                router.replace('/teacher');
+                return true;
+            }
+
+            if (!teacherRole) {
+                const status = await checkAccountSyncStatus();
+                if (status === 'existing') {
+                    await loadCloudProgressIntoStore();
+                } else if (status === 'new_with_local_data') {
+                    setShowSyncModal(true);
+                } else {
+                    markAuthenticatedMode(authUser.id);
+                    useGameStore.getState().resetProgress();
+                }
+            }
+
+            return false;
+        },
+        [supabase, isStudentPreview, router]
+    );
 
     useEffect(() => {
-        const checkUser = async () => {
-            const { data: { user } } = await supabase.auth.getUser();
-            setUser(user);
-            setLoading(false);
-            if (user) {
-                await handleSyncStatus();
+        let active = true;
+
+        const initAuth = async () => {
+            const {
+                data: { user: initialUser },
+            } = await supabase.auth.getUser();
+            if (!active) return;
+
+            setUser(initialUser);
+            if (initialUser) {
+                const redirected = await handleAuthenticatedUser(initialUser);
+                if (!active || redirected) return;
             } else {
+                setIsTeacher(false);
                 restoreGuestData();
             }
+            setLoading(false);
         };
 
-        checkUser();
+        initAuth();
 
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+        const {
+            data: { subscription },
+        } = supabase.auth.onAuthStateChange(async (event, session) => {
+            if (event === 'INITIAL_SESSION' || !active) return;
+
             const currentUser = session?.user ?? null;
             setUser(currentUser);
-            setLoading(false);
             if (currentUser) {
-                await handleSyncStatus();
+                const redirected = await handleAuthenticatedUser(currentUser);
+                if (!active || redirected) return;
             } else {
+                setIsTeacher(false);
                 restoreGuestData();
             }
+            setLoading(false);
         });
 
-        return () => subscription.unsubscribe();
-    }, [supabase]);
+        return () => {
+            active = false;
+            subscription.unsubscribe();
+        };
+    }, [supabase, handleAuthenticatedUser]);
 
     const handleLogin = async () => {
+        ensureGuestProgressBackedUp();
         await supabase.auth.signInWithOAuth({
             provider: 'google',
             options: {
@@ -76,6 +124,7 @@ const HomePage: React.FC = () => {
         await supabase.auth.signOut();
         restoreGuestData();
         setUser(null);
+        setIsTeacher(false);
         router.replace('/');
     };
 
@@ -89,76 +138,14 @@ const HomePage: React.FC = () => {
         setShowSyncModal(false);
     };
 
-    // Calculate integrated category progress for Concept B
-    const getStats = useMemo(() => {
-        return (category: 'hiragana' | 'katakana') => {
-            const catProgress = progress?.[category] || {};
-            const catPetals = petals?.[category] || {};
-
-            let totalStars = 0;
-            let completedStages = 0;
-            let totalPetals = 0;
-            let lastGroup = '';
-
-            for (const sec in catProgress) {
-                for (const grp in catProgress[sec]) {
-                    for (const stg in catProgress[sec][grp]) {
-                        const item = catProgress[sec][grp][stg];
-                        if (item?.stars > 0) {
-                            completedStages++;
-                            totalStars += item.stars;
-                            lastGroup = grp;
-                        }
-                    }
-                }
-            }
-
-            const catHighestPetals = highestPetals?.[category] || petals?.[category] || {};
-            for (const sec in catHighestPetals) {
-                for (const grp in catHighestPetals[sec]) {
-                    for (const stg in catHighestPetals[sec][grp]) {
-                        totalPetals += Math.min(5, catHighestPetals[sec][grp][stg] || 0);
-                    }
-                }
-            }
-
-            let activeGroupName = '';
-            if (lastGroup) {
-                activeGroupName = lastGroup
-                    .split('-')
-                    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-                    .join('-');
-            }
-
-            // Exact totals defined in the curriculum:
-            // Hiragana: Gojuon (61) + Dakuon (33) + Yoon (71) + Daishiken (4) = 169 stages
-            // Katakana: Gojuon (61) + Dakuon (33) + Yoon (71) + Gairaion (23) + Daishiken (4) = 192 stages
-            // Each stage has a max of 3 stars and 5 petals
-            const totalStages = category === 'hiragana' ? 169 : 192;
-            const maxStars = totalStages * 3;
-            const maxPetals = totalStages * 5;
-
-            const percentStages = totalStages > 0 ? Math.min(100, Math.floor((completedStages / totalStages) * 100)) : 0;
-            const percentStars = maxStars > 0 ? Math.min(100, Math.floor((totalStars / maxStars) * 100)) : 0;
-            const percentPetals = maxPetals > 0 ? Math.min(100, Math.floor((totalPetals / maxPetals) * 100)) : 0;
-
-            return {
-                totalStages,
-                maxStars,
-                maxPetals,
-                totalStars,
-                completedStages,
-                totalPetals,
-                percentStages,
-                percentStars,
-                percentPetals,
-                activeGroupName,
-            };
-        };
-    }, [progress, petals, highestPetals]);
-
-    const hiraganaStats = getStats('hiragana');
-    const katakanaStats = getStats('katakana');
+    const hiraganaStats = useMemo(
+        () => computeCategoryMetrics('hiragana', progress, petals, highestPetals),
+        [progress, petals, highestPetals]
+    );
+    const katakanaStats = useMemo(
+        () => computeCategoryMetrics('katakana', progress, petals, highestPetals),
+        [progress, petals, highestPetals]
+    );
 
     if (loading) {
         return (
@@ -170,22 +157,45 @@ const HomePage: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-transparent p-4 sm:p-6 font-sans text-slate-800 flex flex-col overflow-y-auto sm:overflow-hidden relative">
-            <SyncConfirmModal 
+            <SyncConfirmModal
                 isOpen={showSyncModal}
                 onSync={handleModalSync}
                 onStartAnew={handleModalStartAnew}
             />
+            <GuideModal isOpen={showGuide} onClose={() => setShowGuide(false)} />
 
             <div className="flex-1 flex flex-col justify-between max-w-4xl w-full mx-auto animate-fadein">
-                {/* TOP BAR / USER PROFILE ON TOP CORNER */}
-                <div className="w-full flex justify-between items-center pt-2 sm:pt-4 px-1 sm:px-2 z-20 animate-header-enter">
-                    {/* BRAND LOGO */}
-                    <Link 
-                        href="/home"
-                        className="font-arbutus text-xl sm:text-2xl tracking-tight text-[#5C3A21] select-none hover:opacity-80 transition-opacity"
-                    >
-                        
-                    </Link>
+                {/* TOP BAR: TOOLS ON LEFT, USER PROFILE ON RIGHT */}
+                <div className="w-full flex flex-wrap justify-between items-center gap-2 pt-2 sm:pt-4 px-1 sm:px-2 z-20 animate-header-enter">
+                    {/* LEARNING TOOLS: KANA CHART & PANDUAN */}
+                    <div className="flex items-center space-x-2">
+                        <Link
+                            href="/kana"
+                            prefetch={true}
+                            className="inline-flex items-center space-x-1.5 bg-white/75 hover:bg-white backdrop-blur-sm border border-[#DF7956]/30 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full shadow-sm text-xs sm:text-sm font-medium font-outfit text-[#5C3A21] hover:text-[#DF7956] transition-all"
+                        >
+                            <BookOpen className="w-4 h-4 text-[#DF7956]" />
+                            <span>Tabel Kana</span>
+                        </Link>
+                        <button
+                            type="button"
+                            onClick={() => setShowGuide(true)}
+                            aria-label="Panduan belajar"
+                            className="inline-flex items-center space-x-1.5 bg-white/75 hover:bg-white backdrop-blur-sm border border-[#DF7956]/30 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full shadow-sm text-xs sm:text-sm font-medium font-outfit text-[#5C3A21] hover:text-[#DF7956] transition-all cursor-pointer"
+                        >
+                            <HelpCircle className="w-4 h-4 text-[#DF7956]" />
+                            <span>Panduan</span>
+                        </button>
+                        {isTeacher && (
+                            <Link
+                                href="/teacher"
+                                className="inline-flex items-center space-x-1.5 bg-[#7D4E94] hover:bg-[#6a4180] text-white px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full shadow-sm text-xs sm:text-sm font-semibold font-outfit transition-all"
+                            >
+                                <Users className="w-3.5 h-3.5" />
+                                <span>Dashboard Pengajar</span>
+                            </Link>
+                        )}
+                    </div>
 
                     {/* PROFILE BADGE */}
                     {user ? (
@@ -226,7 +236,6 @@ const HomePage: React.FC = () => {
 
                 {/* MAIN CONTENT / CONCEPT B INTEGRATED PROGRESS CARDS */}
                 <main className="w-full flex flex-col items-center sm:items-stretch sm:flex-row justify-center space-y-6 sm:space-y-0 sm:space-x-10 lg:space-x-12 my-auto py-4">
-                    
                     {/* ================= HIRAGANA CARD ================= */}
                     <Link
                         href="/select/hiragana"
@@ -257,7 +266,7 @@ const HomePage: React.FC = () => {
                                     {hiraganaStats.percentStages}%
                                 </span>
                                 <div className="w-full bg-black/20 h-2 sm:h-3 rounded-full overflow-hidden shadow-inner mt-0.5 sm:mt-1">
-                                    <div 
+                                    <div
                                         className="bg-white h-full rounded-full transition-all duration-500 shadow-sm"
                                         style={{ width: `${hiraganaStats.percentStages}%` }}
                                     />
@@ -293,14 +302,16 @@ const HomePage: React.FC = () => {
                                         {hiraganaStats.percentPetals}%
                                     </span>
                                     <span className="text-[10px] sm:text-xs font-medium font-outfit opacity-75">
-                                        {hiraganaStats.totalPetals} / {hiraganaStats.maxPetals}
+                                        {hiraganaStats.totalHighestPetals} / {hiraganaStats.maxPetals}
                                     </span>
                                 </div>
                             </div>
 
                             <div className="text-[10px] sm:text-sm font-outfit opacity-75 text-center truncate mt-1 sm:mt-3 pt-0.5 sm:pt-2">
                                 {hiraganaStats.activeGroupName ? (
-                                    <>Terakhir: <span className="font-semibold">{hiraganaStats.activeGroupName}</span></>
+                                    <>
+                                        Terakhir: <span className="font-semibold">{hiraganaStats.activeGroupName}</span>
+                                    </>
                                 ) : (
                                     <span className="font-semibold">Siap Dimulai!</span>
                                 )}
@@ -338,7 +349,7 @@ const HomePage: React.FC = () => {
                                     {katakanaStats.percentStages}%
                                 </span>
                                 <div className="w-full bg-[#6F3E28]/15 h-2 sm:h-3 rounded-full overflow-hidden shadow-inner mt-0.5 sm:mt-1">
-                                    <div 
+                                    <div
                                         className="bg-[#DF7956] h-full rounded-full transition-all duration-500 shadow-sm"
                                         style={{ width: `${katakanaStats.percentStages}%` }}
                                     />
@@ -374,14 +385,16 @@ const HomePage: React.FC = () => {
                                         {katakanaStats.percentPetals}%
                                     </span>
                                     <span className="text-[10px] sm:text-xs font-medium font-outfit opacity-75">
-                                        {katakanaStats.totalPetals} / {katakanaStats.maxPetals}
+                                        {katakanaStats.totalHighestPetals} / {katakanaStats.maxPetals}
                                     </span>
                                 </div>
                             </div>
 
                             <div className="text-[10px] sm:text-sm font-outfit opacity-75 text-center truncate mt-1 sm:mt-3 pt-0.5 sm:pt-2">
                                 {katakanaStats.activeGroupName ? (
-                                    <>Terakhir: <span className="font-semibold">{katakanaStats.activeGroupName}</span></>
+                                    <>
+                                        Terakhir: <span className="font-semibold">{katakanaStats.activeGroupName}</span>
+                                    </>
                                 ) : (
                                     <span className="font-semibold">Siap Dimulai!</span>
                                 )}
@@ -398,5 +411,18 @@ const HomePage: React.FC = () => {
     );
 };
 
-export default HomePage;
+const HomePage: React.FC = () => {
+    return (
+        <Suspense
+            fallback={
+                <div className="min-h-screen flex items-center justify-center font-outfit text-[#5C3A21]/50 text-base">
+                    Memuat Hiiro...
+                </div>
+            }
+        >
+            <HomeContent />
+        </Suspense>
+    );
+};
 
+export default HomePage;

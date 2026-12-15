@@ -2,9 +2,28 @@ import { createClient } from './client';
 import { useGameStore } from '../../app/store/useGameStore';
 
 export const GUEST_STORAGE_KEY = 'kanadrill-guest-data';
+export const AUTH_MODE_STORAGE_KEY = 'kanadrill-auth-mode';
+
+function isAuthenticatedStorageMode(): boolean {
+    if (typeof window === 'undefined') return false;
+    return (localStorage.getItem(AUTH_MODE_STORAGE_KEY) || '').startsWith('user:');
+}
+
+export function markGuestMode() {
+    if (typeof window === 'undefined') return;
+    localStorage.setItem(AUTH_MODE_STORAGE_KEY, 'guest');
+}
+
+export function markAuthenticatedMode(userId: string) {
+    if (typeof window === 'undefined') return;
+    localStorage.setItem(AUTH_MODE_STORAGE_KEY, `user:${userId}`);
+}
+
+export type ProgressMap = Record<string, Record<string, Record<string, Record<string, { stars: number; score: number }>>>>;
+export type PetalsMap = Record<string, Record<string, Record<string, Record<string, number>>>>;
 
 // Helper to count completed stages in a progress object
-function countStages(progress: Record<string, any> = {}): number {
+function countStages(progress: ProgressMap = {}): number {
     let count = 0;
     for (const c in progress) {
         for (const s in progress[c]) {
@@ -19,8 +38,12 @@ function countStages(progress: Record<string, any> = {}): number {
 }
 
 // Retrieve guest data from localStorage. Fresh browser/incognito starts as a new empty guest.
-export function getGuestData(): { progress: any; petals: any; highestPetals: any } {
-    const emptyGuestState = { progress: {}, petals: {}, highestPetals: {} };
+export function getGuestData(): { progress: ProgressMap; petals: PetalsMap; highestPetals: PetalsMap } {
+    const emptyGuestState: { progress: ProgressMap; petals: PetalsMap; highestPetals: PetalsMap } = {
+        progress: {},
+        petals: {},
+        highestPetals: {},
+    };
     if (typeof window === 'undefined') {
         return emptyGuestState;
     }
@@ -29,20 +52,44 @@ export function getGuestData(): { progress: any; petals: any; highestPetals: any
         try {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
-                return {
+                const candidate = {
                     progress: parsed.progress || {},
                     petals: parsed.petals || {},
                     highestPetals: parsed.highestPetals || parsed.petals || {},
                 };
+                if (countStages(candidate.progress) > 0) {
+                    return candidate;
+                }
             }
         } catch (e) {
             console.error('Failed to parse guest data from localStorage:', e);
         }
     }
+
+    // Fallback rescue: if user played as guest and progress is in Zustand (`kanadrill-storage`)
+    // before `kanadrill-guest-data` was written synchronously, preserve it instead of losing it.
+    if (!isAuthenticatedStorageMode()) {
+        const storeState = useGameStore.getState();
+        if (countStages(storeState.progress) > 0) {
+            return {
+                progress: storeState.progress || {},
+                petals: storeState.petals || {},
+                highestPetals: storeState.highestPetals || storeState.petals || {},
+            };
+        }
+    }
+
     return emptyGuestState;
 }
 
-export function saveGuestData(data?: { progress: any; petals: any; highestPetals?: any }) {
+export function ensureGuestProgressBackedUp() {
+    if (typeof window === 'undefined') return;
+    if (!isAuthenticatedStorageMode() && countStages(useGameStore.getState().progress) > 0) {
+        saveGuestData();
+    }
+}
+
+export function saveGuestData(data?: { progress: ProgressMap; petals: PetalsMap; highestPetals?: PetalsMap }) {
     if (typeof window === 'undefined') return;
     const toSave = data || {
         progress: useGameStore.getState().progress,
@@ -55,6 +102,7 @@ export function saveGuestData(data?: { progress: any; petals: any; highestPetals
 // Restores guest data into the active Zustand store
 export function restoreGuestData() {
     const data = getGuestData();
+    markGuestMode();
     useGameStore.setState({
         progress: data.progress || {},
         petals: data.petals || {},
@@ -82,20 +130,19 @@ export async function checkAccountSyncStatus(): Promise<'existing' | 'new_with_l
 
     if (!user) return 'new_empty';
 
-    // If user has already initialized/decided their account, treat as existing
-    if (user.user_metadata?.initialized === true) {
-        return 'existing';
-    }
-
     try {
         const { data: cloudRows, error } = await supabase
             .from('user_progress')
-            .select('id')
+            .select('stage_key')
+            .eq('user_id', user.id)
             .limit(1);
 
         if (error) {
             console.error('Error checking cloud progress:', error);
-            return 'new_empty';
+            if (user.user_metadata?.initialized === true) {
+                return 'existing';
+            }
+            return hasLocalProgress() ? 'new_with_local_data' : 'new_empty';
         }
 
         const hasCloudData = cloudRows && cloudRows.length > 0;
@@ -111,7 +158,7 @@ export async function checkAccountSyncStatus(): Promise<'existing' | 'new_with_l
         return 'new_empty';
     } catch (err) {
         console.error('Failed to check sync status:', err);
-        return 'new_empty';
+        return hasLocalProgress() ? 'new_with_local_data' : 'new_empty';
     }
 }
 
@@ -121,10 +168,13 @@ export async function loadCloudProgressIntoStore() {
 
     if (!user) return;
 
+    markAuthenticatedMode(user.id);
+
     try {
         const { data: cloudRows, error } = await supabase
             .from('user_progress')
-            .select('*');
+            .select('*')
+            .eq('user_id', user.id);
 
         if (error || !cloudRows) {
             console.error('Error loading cloud progress:', error);
@@ -219,14 +269,19 @@ export async function transferLocalProgressToCloud() {
         }
 
         if (upserts.length > 0) {
-            await supabase.from('user_progress').upsert(upserts, {
+            const { error: upsertErr } = await supabase.from('user_progress').upsert(upserts, {
                 onConflict: 'user_id,stage_key',
             });
+            if (upsertErr) {
+                console.error('Failed to upsert migrated guest progress:', upsertErr);
+            }
         }
 
         await supabase.auth.updateUser({
             data: { initialized: true }
         });
+
+        markAuthenticatedMode(user.id);
 
         // Set store to guest data since user chose to migrate it to this account
         useGameStore.setState({
@@ -240,8 +295,8 @@ export async function transferLocalProgressToCloud() {
 }
 
 export async function startAnewFresh() {
-    // 1. Ensure guest data is securely preserved
-    saveGuestData();
+    // 1. Ensure guest data is securely preserved before clearing active store
+    ensureGuestProgressBackedUp();
 
     // 2. Reset active store for this account
     useGameStore.getState().resetProgress();
@@ -251,8 +306,10 @@ export async function startAnewFresh() {
 
     if (!user) return;
 
+    markAuthenticatedMode(user.id);
+
     try {
-        await supabase.from('user_progress').upsert({
+        const { error: initErr } = await supabase.from('user_progress').upsert({
             user_id: user.id,
             stage_key: '__init__',
             stars: 0,
@@ -263,6 +320,9 @@ export async function startAnewFresh() {
         }, {
             onConflict: 'user_id,stage_key',
         });
+        if (initErr) {
+            console.error('Failed to write __init__ row:', initErr);
+        }
 
         await supabase.auth.updateUser({
             data: { initialized: true }
@@ -287,9 +347,12 @@ export async function saveStageProgressToCloud(
 
     if (!user) {
         // Playing as guest: persist directly to guest storage!
+        markGuestMode();
         saveGuestData();
         return;
     }
+
+    markAuthenticatedMode(user.id);
 
     const stageKey = `${category}/${section}/${group}/${stage}`;
 

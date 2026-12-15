@@ -146,12 +146,14 @@ export const FindFillMugenDrill: React.FC<FindFillMugenDrillProps> = ({
 
     const [activeBoards, setActiveBoards] = useState<ActiveBoard[]>([]);
     const [hiddenBoards, setHiddenBoards] = useState<boolean[]>([false, false, false, false]);
+    const completingBoardsRef = useRef<boolean[]>([false, false, false, false]);
 
     // Reset boards if category changes
     useEffect(() => {
         setActiveBoards([]);
         setQuestion(null);
         setHiddenBoards([false, false, false, false]);
+        completingBoardsRef.current = [false, false, false, false];
         completedCountsRef.current = { gyo: 0, dan: 0 };
     }, [category]);
 
@@ -293,6 +295,7 @@ export const FindFillMugenDrill: React.FC<FindFillMugenDrillProps> = ({
                 const newTmpl = pool[Math.floor(Math.random() * pool.length)];
                 nextBoards[i] = createBoardInstance(newTmpl);
                 nextHidden[i] = false;
+                completingBoardsRef.current[i] = false;
             }
         }
 
@@ -308,7 +311,7 @@ export const FindFillMugenDrill: React.FC<FindFillMugenDrillProps> = ({
             }
         } else {
             const boardIndex = actionType;
-            if (hiddenBoards[boardIndex]) return;
+            if (nextHidden[boardIndex] || completingBoardsRef.current[boardIndex]) return;
 
             if (question.isMismatch) {
                 // Placed a mismatch into a board! Wrong!
@@ -326,7 +329,8 @@ export const FindFillMugenDrill: React.FC<FindFillMugenDrillProps> = ({
                 nextBoards[boardIndex] = { ...targetBoard, currentChars: updatedChars };
 
                 if (updatedChars.length >= 5) {
-                    // BOARD FULLY COMPLETED! Increment completion tracker
+                    // BOARD FULLY COMPLETED! Increment completion tracker & lock against rapid duplicate clicks
+                    completingBoardsRef.current[boardIndex] = true;
                     completedCountsRef.current[targetBoard.template.type]++;
 
                     // Award score point per completed board!
@@ -340,8 +344,7 @@ export const FindFillMugenDrill: React.FC<FindFillMugenDrillProps> = ({
                     setActiveBoards(nextBoards);
                     setHiddenBoards(nextHidden);
 
-                    const futureHidden = [...nextHidden];
-                    futureHidden[boardIndex] = true;
+                    const futureHidden = nextHidden.map((h, i) => h || completingBoardsRef.current[i]);
                     setQuestion(generateQuestion(nextBoards, futureHidden, question.char.r));
 
                     setTimeout(() => {
@@ -350,6 +353,7 @@ export const FindFillMugenDrill: React.FC<FindFillMugenDrillProps> = ({
                             nh[boardIndex] = true;
                             return nh;
                         });
+                        completingBoardsRef.current[boardIndex] = false;
                     }, 450);
                     return;
                 } else {

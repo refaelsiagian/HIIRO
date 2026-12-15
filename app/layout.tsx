@@ -1,43 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { 
-  Noto_Sans_JP, 
-  Noto_Serif_JP, 
-  Outfit, 
-  Arbutus_Slab, 
-  Akaya_Kanadaka 
-} from "next/font/google";
 import "./globals.css";
 import "./styles/falling-petals.css";
 import "./styles/animations.css";
 import { GlobalBackground } from "./components/GlobalBackground";
 
-const notoSansJP = Noto_Sans_JP({
-  variable: "--font-noto-sans-jp",
-  subsets: ["latin"],
-});
-
-const notoSerifJP = Noto_Serif_JP({
-  weight: ['400', '600', '700', '900'],
-  variable: "--font-noto-serif-jp",
-  subsets: ["latin"],
-});
-
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
-});
-
-const arbutusSlab = Arbutus_Slab({
-  weight: '400',
-  variable: "--font-arbutus-slab",
-  subsets: ["latin"],
-});
-
-const akayaKanadaka = Akaya_Kanadaka({
-  weight: '400',
-  variable: "--font-akaya",
-  subsets: ["latin"],
-});
+const GOOGLE_FONTS_URL =
+  "https://fonts.googleapis.com/css2?family=Akaya+Kanadaka&family=Arbutus+Slab&family=Noto+Sans+JP:wght@100..900&family=Noto+Serif+JP:wght@400;600;700;900&family=Outfit:wght@100..900&display=swap";
 
 export const metadata: Metadata = {
   title: "Hiiro - Learn Kana",
@@ -55,9 +23,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="id">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={GOOGLE_FONTS_URL} />
+      </head>
       <body
-        className={`${notoSansJP.variable} ${notoSerifJP.variable} ${outfit.variable} ${arbutusSlab.variable} ${akayaKanadaka.variable} font-sans antialiased text-slate-800 min-h-screen relative`}
+        className="font-sans antialiased text-slate-800 min-h-screen relative"
       >
         <GlobalBackground />
         {/* Anti-Scale Overlay Warning: Desktop only (>= 1024px) when zoomed in */}

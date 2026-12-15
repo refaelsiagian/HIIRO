@@ -3,7 +3,7 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Star } from 'lucide-react';
+import { ArrowLeft, Star, BookOpen } from 'lucide-react';
 import { useGameStore } from '../../store/useGameStore';
 import typesDataRaw from '../../data/types.json';
 import { SECTIONS_CONFIG } from '../../data/levels/index';
@@ -40,13 +40,21 @@ const SectionSelection: React.FC = () => {
     return (
         <div className="min-h-screen p-4 sm:p-6 flex flex-col overflow-x-hidden">
             {/* HEADER NAVIGASI */}
-            <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-10 animate-fadein">
+            <div className="absolute top-4 left-4 right-4 sm:top-6 sm:left-6 sm:right-6 z-10 flex items-center justify-between animate-fadein pointer-events-none">
                 <Link
                     href="/home"
                     prefetch={true}
-                    className="p-2 sm:p-3 text-[#5C3A21] hover:text-[#DF7956] transition-colors inline-block"
+                    className="p-2 sm:p-3 text-[#5C3A21] hover:text-[#DF7956] transition-colors inline-block pointer-events-auto"
                 >
                     <ArrowLeft className="w-8 h-8 sm:w-10 sm:h-10" strokeWidth={2} />
+                </Link>
+                <Link
+                    href={`/kana?tab=${category}`}
+                    prefetch={true}
+                    className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-full bg-white/80 hover:bg-white border border-[#DF7956]/30 text-[#5C3A21] hover:text-[#DF7956] font-outfit text-xs sm:text-sm font-semibold shadow-sm transition-all pointer-events-auto"
+                >
+                    <BookOpen className="w-4 h-4" />
+                    <span>Tabel Kana</span>
                 </Link>
             </div>
 
@@ -66,7 +74,7 @@ const SectionSelection: React.FC = () => {
                     {catTypes.map((typeData, index) => {
                         const sectionKey = typeData.id;
                         const displaySub = category === 'katakana' ? typeData.subtitle_katakana : typeData.subtitle_hiragana;
-                        
+
                         const sectionDef = SECTIONS_CONFIG[sectionKey];
                         const resolvedSection = sectionDef ? resolveSection(sectionDef, category) : null;
 
@@ -129,13 +137,13 @@ const SectionSelection: React.FC = () => {
                                 style={{ animationDelay: `${index * 85}ms` }}
                                 className={`h-[460px] sm:h-[520px] aspect-[358/520] shrink-0 snap-center ${cardStyle} shadow-2xl p-6 sm:p-8 flex flex-col justify-between ${fontColor} hover:scale-105 active:scale-95 transition-all duration-300 relative overflow-hidden text-left animate-card-deal`}
                             >
-                                <div 
+                                <div
                                     className={`absolute top-[28px] left-[22px] sm:top-[36px] sm:left-[30px] ${kanjiOpacity} text-[36px] sm:text-[48px] font-serif leading-[46px] sm:leading-[60px] font-normal tracking-[8px] sm:tracking-[12px]`}
                                     style={{ writingMode: 'vertical-rl' }}
                                 >
                                     {typeData.subtitle_kanji.replace(/\s/g, '').substring(0, 6)}
                                 </div>
-                                
+
                                 <div className="absolute top-[40px] right-[22px] sm:top-[56px] sm:right-[28px] flex flex-col items-end z-10 text-right">
                                     <h2 className="text-[28px] sm:text-[36px] font-arbutus font-normal whitespace-pre-line leading-[1.2] mb-1.5 sm:mb-2">
                                         {typeData.display_name}

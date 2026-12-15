@@ -554,7 +554,7 @@
     "confusable_with": [
       "る",
       "ら",
-      "ろ"
+      "そ"
     ],
     "group": "r-gyo"
   },
@@ -618,7 +618,7 @@
     "vowel": "i",
     "confusable_with": [
       "き",
-      "zi",
+      "じ",
       "び"
     ],
     "group": "g-gyo"
@@ -697,7 +697,7 @@
     "confusable_with": [
       "す",
       "ぐ",
-      "du"
+      "づ"
     ],
     "group": "z-gyo"
   },
@@ -748,7 +748,7 @@
     "vowel": "i",
     "confusable_with": [
       "ち",
-      "ぢ",
+      "じ",
       "し"
     ],
     "group": "d-gyo"
@@ -761,7 +761,7 @@
     "vowel": "u",
     "confusable_with": [
       "つ",
-      "づ",
+      "ず",
       "す"
     ],
     "group": "d-gyo"
@@ -929,7 +929,7 @@
     "consonant": "k",
     "vowel": "a",
     "confusable_with": [
-      "kiya",
+      "ぎゃ",
       "しゃ",
       "ちゃ"
     ],
@@ -942,7 +942,7 @@
     "consonant": "k",
     "vowel": "u",
     "confusable_with": [
-      "kiyu",
+      "ぎゅ",
       "しゅ",
       "ちゅ"
     ],
@@ -955,7 +955,7 @@
     "consonant": "k",
     "vowel": "o",
     "confusable_with": [
-      "kiyo",
+      "ぎょ",
       "しょ",
       "ちょ"
     ],
@@ -968,7 +968,7 @@
     "consonant": "s",
     "vowel": "a",
     "confusable_with": [
-      "shiya",
+      "じゃ",
       "ちゃ",
       "きゃ"
     ],
@@ -981,7 +981,7 @@
     "consonant": "s",
     "vowel": "u",
     "confusable_with": [
-      "shiyu",
+      "じゅ",
       "ちゅ",
       "きゅ"
     ],
@@ -994,7 +994,7 @@
     "consonant": "s",
     "vowel": "o",
     "confusable_with": [
-      "shiyo",
+      "じょ",
       "ちょ",
       "きょ"
     ],
@@ -1007,7 +1007,7 @@
     "consonant": "c",
     "vowel": "a",
     "confusable_with": [
-      "chiya",
+      "じゃ",
       "しゃ",
       "にゃ"
     ],
@@ -1020,7 +1020,7 @@
     "consonant": "c",
     "vowel": "u",
     "confusable_with": [
-      "chiyu",
+      "じゅ",
       "しゅ",
       "にゅ"
     ],
@@ -1033,7 +1033,7 @@
     "consonant": "c",
     "vowel": "o",
     "confusable_with": [
-      "chiyo",
+      "じょ",
       "しょ",
       "にょ"
     ],
@@ -1046,7 +1046,7 @@
     "consonant": "n",
     "vowel": "a",
     "confusable_with": [
-      "niya",
+      "りゃ",
       "みゃ",
       "ひゃ"
     ],
@@ -1059,7 +1059,7 @@
     "consonant": "n",
     "vowel": "u",
     "confusable_with": [
-      "niyu",
+      "りゅ",
       "みゅ",
       "ひゅ"
     ],
@@ -1072,7 +1072,7 @@
     "consonant": "n",
     "vowel": "o",
     "confusable_with": [
-      "niyo",
+      "りょ",
       "みょ",
       "ひょ"
     ],
@@ -1085,7 +1085,7 @@
     "consonant": "h",
     "vowel": "a",
     "confusable_with": [
-      "hiya",
+      "みゃ",
       "びゃ",
       "ぴゃ"
     ],
@@ -1098,7 +1098,7 @@
     "consonant": "h",
     "vowel": "u",
     "confusable_with": [
-      "hiyu",
+      "みゅ",
       "びゅ",
       "ぴゅ"
     ],
@@ -1111,7 +1111,7 @@
     "consonant": "h",
     "vowel": "o",
     "confusable_with": [
-      "hiyo",
+      "みょ",
       "びょ",
       "ぴょ"
     ],
@@ -1124,7 +1124,7 @@
     "consonant": "m",
     "vowel": "a",
     "confusable_with": [
-      "miya",
+      "ひゃ",
       "にゃ",
       "りゃ"
     ],
@@ -1137,7 +1137,7 @@
     "consonant": "m",
     "vowel": "u",
     "confusable_with": [
-      "miyu",
+      "ひゅ",
       "にゅ",
       "りゅ"
     ],
@@ -1150,7 +1150,7 @@
     "consonant": "m",
     "vowel": "o",
     "confusable_with": [
-      "miyo",
+      "ひょ",
       "にょ",
       "りょ"
     ],
@@ -1163,7 +1163,7 @@
     "consonant": "r",
     "vowel": "a",
     "confusable_with": [
-      "riya",
+      "にゃ",
       "みゃ",
       "じゃ"
     ],
@@ -1176,7 +1176,7 @@
     "consonant": "r",
     "vowel": "u",
     "confusable_with": [
-      "riyu",
+      "にゅ",
       "みゅ",
       "じゅ"
     ],
@@ -1189,7 +1189,7 @@
     "consonant": "r",
     "vowel": "o",
     "confusable_with": [
-      "riyo",
+      "にょ",
       "みょ",
       "じょ"
     ],
@@ -1202,7 +1202,7 @@
     "consonant": "g",
     "vowel": "a",
     "confusable_with": [
-      "giya",
+      "びゃ",
       "きゃ",
       "じゃ"
     ],
@@ -1215,7 +1215,7 @@
     "consonant": "g",
     "vowel": "u",
     "confusable_with": [
-      "giyu",
+      "びゅ",
       "きゅ",
       "じゅ"
     ],
@@ -1228,7 +1228,7 @@
     "consonant": "g",
     "vowel": "o",
     "confusable_with": [
-      "giyo",
+      "びょ",
       "きょ",
       "じょ"
     ],
@@ -1241,8 +1241,8 @@
     "consonant": "j",
     "vowel": "a",
     "confusable_with": [
-      "jiya",
-      "zya",
+      "しゃ",
+      "ぎゃ",
       "ちゃ"
     ],
     "group": "j-yoon"
@@ -1254,8 +1254,8 @@
     "consonant": "j",
     "vowel": "u",
     "confusable_with": [
-      "jiyu",
-      "zyu",
+      "しゅ",
+      "ぎゅ",
       "ちゅ"
     ],
     "group": "j-yoon"
@@ -1267,8 +1267,8 @@
     "consonant": "j",
     "vowel": "o",
     "confusable_with": [
-      "jiyo",
-      "zyo",
+      "しょ",
+      "ぎょ",
       "ちょ"
     ],
     "group": "j-yoon"
@@ -1280,7 +1280,7 @@
     "consonant": "b",
     "vowel": "a",
     "confusable_with": [
-      "biya",
+      "ぎゃ",
       "ぴゃ",
       "ひゃ"
     ],
@@ -1293,7 +1293,7 @@
     "consonant": "b",
     "vowel": "u",
     "confusable_with": [
-      "biyu",
+      "ぎゅ",
       "ぴゅ",
       "ひゅ"
     ],
@@ -1306,7 +1306,7 @@
     "consonant": "b",
     "vowel": "o",
     "confusable_with": [
-      "biyo",
+      "ぎょ",
       "ぴょ",
       "ひょ"
     ],
@@ -1319,7 +1319,7 @@
     "consonant": "p",
     "vowel": "a",
     "confusable_with": [
-      "piya",
+      "みゃ",
       "びゃ",
       "ひゃ"
     ],
@@ -1332,7 +1332,7 @@
     "consonant": "p",
     "vowel": "u",
     "confusable_with": [
-      "piyu",
+      "みゅ",
       "びゅ",
       "ひゅ"
     ],
@@ -1345,7 +1345,7 @@
     "consonant": "p",
     "vowel": "o",
     "confusable_with": [
-      "piyo",
+      "みょ",
       "びょ",
       "ひょ"
     ],
@@ -1423,7 +1423,7 @@
     "consonant": "k",
     "vowel": "a",
     "confusable_with": [
-      "chikara",
+      "ガ",
       "ケ",
       "ク"
     ],
@@ -1970,7 +1970,7 @@
     "vowel": "i",
     "confusable_with": [
       "キ",
-      "zi",
+      "ジ",
       "ビ"
     ],
     "group": "g-gyo"
@@ -2100,7 +2100,7 @@
     "vowel": "i",
     "confusable_with": [
       "チ",
-      "ヂ",
+      "ジ",
       "デ"
     ],
     "group": "d-gyo"
@@ -2113,7 +2113,7 @@
     "vowel": "u",
     "confusable_with": [
       "ツ",
-      "ヅ",
+      "ズ",
       "ス"
     ],
     "group": "d-gyo"
@@ -2281,7 +2281,7 @@
     "consonant": "k",
     "vowel": "a",
     "confusable_with": [
-      "kiya",
+      "ギャ",
       "シャ",
       "チャ"
     ],
@@ -2294,7 +2294,7 @@
     "consonant": "k",
     "vowel": "u",
     "confusable_with": [
-      "kiyu",
+      "ギュ",
       "シュ",
       "チュ"
     ],
@@ -2307,7 +2307,7 @@
     "consonant": "k",
     "vowel": "o",
     "confusable_with": [
-      "kiyo",
+      "ギョ",
       "ショ",
       "チョ"
     ],
@@ -2320,7 +2320,7 @@
     "consonant": "s",
     "vowel": "a",
     "confusable_with": [
-      "shiya",
+      "ジャ",
       "チャ",
       "キャ"
     ],
@@ -2333,7 +2333,7 @@
     "consonant": "s",
     "vowel": "u",
     "confusable_with": [
-      "shiyu",
+      "ジュ",
       "チュ",
       "キュ"
     ],
@@ -2346,7 +2346,7 @@
     "consonant": "s",
     "vowel": "o",
     "confusable_with": [
-      "shiyo",
+      "ジョ",
       "チョ",
       "キョ"
     ],
@@ -2359,7 +2359,7 @@
     "consonant": "c",
     "vowel": "a",
     "confusable_with": [
-      "chiya",
+      "ジャ",
       "シャ",
       "ニャ"
     ],
@@ -2372,7 +2372,7 @@
     "consonant": "c",
     "vowel": "u",
     "confusable_with": [
-      "chiyu",
+      "ジュ",
       "シュ",
       "ニュ"
     ],
@@ -2385,7 +2385,7 @@
     "consonant": "c",
     "vowel": "o",
     "confusable_with": [
-      "chiyo",
+      "ジョ",
       "ショ",
       "ニョ"
     ],
@@ -2398,9 +2398,9 @@
     "consonant": "n",
     "vowel": "a",
     "confusable_with": [
-      "niya",
-      "mya",
-      "hya"
+      "ミャ",
+      "ヒャ",
+      "リャ"
     ],
     "group": "n-yoon"
   },
@@ -2411,9 +2411,9 @@
     "consonant": "n",
     "vowel": "u",
     "confusable_with": [
-      "niyu",
-      "myu",
-      "hyu"
+      "ミュ",
+      "ヒュ",
+      "リュ"
     ],
     "group": "n-yoon"
   },
@@ -2424,11 +2424,128 @@
     "consonant": "n",
     "vowel": "o",
     "confusable_with": [
-      "niyo",
-      "myo",
-      "hyo"
+      "ミョ",
+      "ヒョ",
+      "リョ"
     ],
     "group": "n-yoon"
+  },
+  {
+    "char": "ヒャ",
+    "category": "katakana",
+    "romaji": "hya",
+    "consonant": "h",
+    "vowel": "a",
+    "confusable_with": [
+      "ミャ",
+      "ビャ",
+      "ピャ"
+    ],
+    "group": "h-yoon"
+  },
+  {
+    "char": "ヒュ",
+    "category": "katakana",
+    "romaji": "hyu",
+    "consonant": "h",
+    "vowel": "u",
+    "confusable_with": [
+      "ミュ",
+      "ビュ",
+      "ピュ"
+    ],
+    "group": "h-yoon"
+  },
+  {
+    "char": "ヒョ",
+    "category": "katakana",
+    "romaji": "hyo",
+    "consonant": "h",
+    "vowel": "o",
+    "confusable_with": [
+      "ミョ",
+      "ビョ",
+      "ピョ"
+    ],
+    "group": "h-yoon"
+  },
+  {
+    "char": "ミャ",
+    "category": "katakana",
+    "romaji": "mya",
+    "consonant": "m",
+    "vowel": "a",
+    "confusable_with": [
+      "ニャ",
+      "リャ",
+      "ヒャ"
+    ],
+    "group": "m-yoon"
+  },
+  {
+    "char": "ミュ",
+    "category": "katakana",
+    "romaji": "myu",
+    "consonant": "m",
+    "vowel": "u",
+    "confusable_with": [
+      "ニュ",
+      "リュ",
+      "ヒュ"
+    ],
+    "group": "m-yoon"
+  },
+  {
+    "char": "ミョ",
+    "category": "katakana",
+    "romaji": "myo",
+    "consonant": "m",
+    "vowel": "o",
+    "confusable_with": [
+      "ニョ",
+      "リョ",
+      "ヒョ"
+    ],
+    "group": "m-yoon"
+  },
+  {
+    "char": "リャ",
+    "category": "katakana",
+    "romaji": "rya",
+    "consonant": "r",
+    "vowel": "a",
+    "confusable_with": [
+      "ニャ",
+      "ミャ",
+      "ジャ"
+    ],
+    "group": "r-yoon"
+  },
+  {
+    "char": "リュ",
+    "category": "katakana",
+    "romaji": "ryu",
+    "consonant": "r",
+    "vowel": "u",
+    "confusable_with": [
+      "ニュ",
+      "ミュ",
+      "ジュ"
+    ],
+    "group": "r-yoon"
+  },
+  {
+    "char": "リョ",
+    "category": "katakana",
+    "romaji": "ryo",
+    "consonant": "r",
+    "vowel": "o",
+    "confusable_with": [
+      "ニョ",
+      "ミョ",
+      "ジョ"
+    ],
+    "group": "r-yoon"
   },
   {
     "char": "ギャ",
@@ -2437,7 +2554,7 @@
     "consonant": "g",
     "vowel": "a",
     "confusable_with": [
-      "giya",
+      "ビャ",
       "キャ",
       "ジャ"
     ],
@@ -2450,7 +2567,7 @@
     "consonant": "g",
     "vowel": "u",
     "confusable_with": [
-      "giyu",
+      "ビュ",
       "キュ",
       "ジュ"
     ],
@@ -2463,7 +2580,7 @@
     "consonant": "g",
     "vowel": "o",
     "confusable_with": [
-      "giyo",
+      "ビョ",
       "キョ",
       "ジョ"
     ],
@@ -2476,8 +2593,8 @@
     "consonant": "j",
     "vowel": "a",
     "confusable_with": [
-      "jiya",
-      "zya",
+      "シャ",
+      "ギャ",
       "チャ"
     ],
     "group": "j-yoon"
@@ -2489,8 +2606,8 @@
     "consonant": "j",
     "vowel": "u",
     "confusable_with": [
-      "jiyu",
-      "zyu",
+      "シュ",
+      "ギュ",
       "チュ"
     ],
     "group": "j-yoon"
@@ -2502,11 +2619,89 @@
     "consonant": "j",
     "vowel": "o",
     "confusable_with": [
-      "jiyo",
-      "zyo",
+      "ショ",
+      "ギョ",
       "チョ"
     ],
     "group": "j-yoon"
+  },
+  {
+    "char": "ビャ",
+    "category": "katakana",
+    "romaji": "bya",
+    "consonant": "b",
+    "vowel": "a",
+    "confusable_with": [
+      "ギャ",
+      "ピャ",
+      "ヒャ"
+    ],
+    "group": "b-yoon"
+  },
+  {
+    "char": "ビュ",
+    "category": "katakana",
+    "romaji": "byu",
+    "consonant": "b",
+    "vowel": "u",
+    "confusable_with": [
+      "ギュ",
+      "ピュ",
+      "ヒュ"
+    ],
+    "group": "b-yoon"
+  },
+  {
+    "char": "ビョ",
+    "category": "katakana",
+    "romaji": "byo",
+    "consonant": "b",
+    "vowel": "o",
+    "confusable_with": [
+      "ギョ",
+      "ピョ",
+      "ヒョ"
+    ],
+    "group": "b-yoon"
+  },
+  {
+    "char": "ピャ",
+    "category": "katakana",
+    "romaji": "pya",
+    "consonant": "p",
+    "vowel": "a",
+    "confusable_with": [
+      "ミャ",
+      "ビャ",
+      "ヒャ"
+    ],
+    "group": "p-yoon"
+  },
+  {
+    "char": "ピュ",
+    "category": "katakana",
+    "romaji": "pyu",
+    "consonant": "p",
+    "vowel": "u",
+    "confusable_with": [
+      "ミュ",
+      "ビュ",
+      "ヒュ"
+    ],
+    "group": "p-yoon"
+  },
+  {
+    "char": "ピョ",
+    "category": "katakana",
+    "romaji": "pyo",
+    "consonant": "p",
+    "vowel": "o",
+    "confusable_with": [
+      "ミョ",
+      "ビョ",
+      "ヒョ"
+    ],
+    "group": "p-yoon"
   },
   {
     "char": "ヴァ",
@@ -2517,7 +2712,7 @@
     "confusable_with": [
       "バ",
       "ハ",
-      "ua"
+      "ファ"
     ],
     "group": "v-special"
   },
@@ -2530,7 +2725,7 @@
     "confusable_with": [
       "ビ",
       "ヒ",
-      "ui"
+      "フィ"
     ],
     "group": "v-special"
   },
@@ -2556,7 +2751,7 @@
     "confusable_with": [
       "ベ",
       "ヘ",
-      "ue"
+      "フェ"
     ],
     "group": "v-special"
   },
@@ -2569,7 +2764,7 @@
     "confusable_with": [
       "ボ",
       "ホ",
-      "uo"
+      "フォ"
     ],
     "group": "v-special"
   },
@@ -2582,7 +2777,7 @@
     "confusable_with": [
       "ハ",
       "パ",
-      "fua"
+      "ヴァ"
     ],
     "group": "f-special"
   },
@@ -2595,7 +2790,7 @@
     "confusable_with": [
       "ヒ",
       "ピ",
-      "fui"
+      "ヴィ"
     ],
     "group": "f-special"
   },
@@ -2608,7 +2803,7 @@
     "confusable_with": [
       "ヘ",
       "ペ",
-      "fue"
+      "ヴェ"
     ],
     "group": "f-special"
   },
@@ -2621,7 +2816,7 @@
     "confusable_with": [
       "ホ",
       "ポ",
-      "fuo"
+      "ヴォ"
     ],
     "group": "f-special"
   },
@@ -2658,7 +2853,7 @@
     "consonant": "w",
     "vowel": "i",
     "confusable_with": [
-      "ui",
+      "ヴィ",
       "イ",
       "フィ"
     ],
@@ -2671,7 +2866,7 @@
     "consonant": "w",
     "vowel": "e",
     "confusable_with": [
-      "ue",
+      "ヴェ",
       "エ",
       "フェ"
     ],
@@ -2684,7 +2879,7 @@
     "consonant": "",
     "vowel": "",
     "confusable_with": [
-      "ichi",
+      "ノ",
       "ヘ",
       "ニ"
     ],
@@ -2697,7 +2892,7 @@
     "consonant": "w",
     "vowel": "o",
     "confusable_with": [
-      "uo",
+      "ヴォ",
       "オ",
       "フォ"
     ],

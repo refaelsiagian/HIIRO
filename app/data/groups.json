@@ -592,6 +592,42 @@
     "type": "yoon"
   },
   {
+    "id": "h-yoon",
+    "category": "katakana",
+    "display_name": "H-Yōon",
+    "subtitle_kanji": "ハ行の拗音",
+    "char_member": [
+      "ヒャ",
+      "ヒュ",
+      "ヒョ"
+    ],
+    "type": "yoon"
+  },
+  {
+    "id": "m-yoon",
+    "category": "katakana",
+    "display_name": "M-Yōon",
+    "subtitle_kanji": "マ行の拗音",
+    "char_member": [
+      "ミャ",
+      "ミュ",
+      "ミョ"
+    ],
+    "type": "yoon"
+  },
+  {
+    "id": "r-yoon",
+    "category": "katakana",
+    "display_name": "R-Yōon",
+    "subtitle_kanji": "ラ行の拗音",
+    "char_member": [
+      "リャ",
+      "リュ",
+      "リョ"
+    ],
+    "type": "yoon"
+  },
+  {
     "id": "g-yoon",
     "category": "katakana",
     "display_name": "G-Yōon",
@@ -612,6 +648,30 @@
       "ジャ",
       "ジュ",
       "ジョ"
+    ],
+    "type": "yoon"
+  },
+  {
+    "id": "b-yoon",
+    "category": "katakana",
+    "display_name": "B-Yōon",
+    "subtitle_kanji": "バ行の拗音",
+    "char_member": [
+      "ビャ",
+      "ビュ",
+      "ビョ"
+    ],
+    "type": "yoon"
+  },
+  {
+    "id": "p-yoon",
+    "category": "katakana",
+    "display_name": "P-Yōon",
+    "subtitle_kanji": "パ行の拗音",
+    "char_member": [
+      "ピャ",
+      "ピュ",
+      "ピョ"
     ],
     "type": "yoon"
   },

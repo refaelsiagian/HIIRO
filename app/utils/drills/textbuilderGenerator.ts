@@ -43,13 +43,45 @@ interface CharEntry {
     confusable_with?: string[];
 }
 
-// Build quick lookup map: char -> confusable_with[]
+// Build quick lookup map: char -> valid confusable_with[] within the same category
+const validCharsByCategory = {
+    hiragana: new Set<string>(),
+    katakana: new Set<string>(),
+};
+(charsRaw as CharEntry[]).forEach(c => {
+    if (c.char && (c.category === 'hiragana' || c.category === 'katakana')) {
+        validCharsByCategory[c.category].add(c.char);
+    }
+});
+
 const confusableMap = new Map<string, string[]>();
 (charsRaw as CharEntry[]).forEach(c => {
     if (c.char && c.confusable_with && c.confusable_with.length > 0) {
-        confusableMap.set(c.char, c.confusable_with);
+        const catSet = c.category === 'katakana' ? validCharsByCategory.katakana : validCharsByCategory.hiragana;
+        const validConfusables = c.confusable_with.filter(cw => cw !== c.char && catSet.has(cw));
+        if (validConfusables.length > 0) {
+            confusableMap.set(c.char, validConfusables);
+        }
     }
 });
+
+function tokenizeKanaUnits(word: string): string[] {
+    const units: string[] = [];
+    let i = 0;
+    while (i < word.length) {
+        if (i + 1 < word.length) {
+            const two = word.substring(i, i + 2);
+            if (validCharsByCategory.hiragana.has(two) || validCharsByCategory.katakana.has(two)) {
+                units.push(two);
+                i += 2;
+                continue;
+            }
+        }
+        units.push(word[i]);
+        i++;
+    }
+    return units;
+}
 
 function shuffle<T>(array: T[]): T[] {
     const copy = [...array];
@@ -61,7 +93,7 @@ function shuffle<T>(array: T[]): T[] {
 }
 
 export function mutateWordWithConfusable(word: string): string | null {
-    const chars = word.split('');
+    const chars = tokenizeKanaUnits(word);
     const validIndices: number[] = [];
     chars.forEach((ch, idx) => {
         if (confusableMap.has(ch) && (confusableMap.get(ch)?.length ?? 0) > 0) {

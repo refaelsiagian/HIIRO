@@ -3,6 +3,11 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --font-noto-sans-jp: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-noto-serif-jp: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-outfit: "Outfit", sans-serif;
+  --font-arbutus-slab: "Arbutus Slab", serif;
+  --font-akaya: "Akaya Kanadaka", cursive, sans-serif;
 }
 
 @theme inline {
@@ -36,22 +41,6 @@
   @media (min-width: 1024px) and ((max-width: 1500px) or (max-height: 900px)) {
       .anti-scale-overlay {
           display: flex;
-      }
-  }
-
-  /* Petal flower modal scaling */
-  .petal-flower-modal {
-      transform: scale(0.55);
-      transform-origin: center;
-  }
-  @media (min-width: 640px) {
-      .petal-flower-modal {
-          transform: scale(0.75);
-      }
-  }
-  @media (min-width: 768px) {
-      .petal-flower-modal {
-          transform: scale(1);
       }
   }
 }
@@ -101,4 +90,29 @@
 }
 .animate-shake {
     animation: shake 0.4s ease-in-out;
+}
+
+.print-only {
+    display: none;
+}
+
+@media print {
+    body {
+        background: #ffffff !important;
+        color: #1f2937 !important;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .print-only {
+        display: block !important;
+    }
+
+    .print-card {
+        box-shadow: none !important;
+        border-color: #d1d5db !important;
+        background: #ffffff !important;
+    }
 }

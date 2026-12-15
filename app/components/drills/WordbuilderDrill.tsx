@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { CharItem } from '../../types/kana';
 import {
     generateWordbuilderGame,
@@ -75,26 +75,44 @@ const WordbuilderDrill: React.FC<WordbuilderDrillProps> = ({
     // Game state
     const [gameState, setGameState] = useState<WordbuilderGameState | null>(null);
     const [tiles, setTiles] = useState<GridTile[]>([]);
-    const [reserveQueue, setReserveQueue] = useState<string[]>([]);
-    const [clearedCount, setClearedCount] = useState(0);
     const [currentWordIndex, setCurrentWordIndex] = useState(0);
     const [filledSlotCount, setFilledSlotCount] = useState(0);
-    const [isWordCompleting, setIsWordCompleting] = useState(false);
     const [wrongTileId, setWrongTileId] = useState<number | null>(null);
     const [refillingTileIds, setRefillingTileIds] = useState<Set<number>>(new Set());
 
+    // Synchronous refs to prevent refill slot collisions or lost reserve letters during rapid clicks
+    const tilesRef = useRef<GridTile[]>([]);
+    const reserveQueueRef = useRef<string[]>([]);
+    const clearedCountRef = useRef(0);
+    const filledSlotCountRef = useRef(0);
+    const isWordCompletingRef = useRef(false);
+    const pendingRefillSpotsRef = useRef<Set<number>>(new Set());
+    const timeoutsRef = useRef<NodeJS.Timeout[]>([]);
+
     // Initialize game
     useEffect(() => {
+        timeoutsRef.current.forEach(clearTimeout);
+        timeoutsRef.current = [];
+        pendingRefillSpotsRef.current.clear();
+
         const newGame = generateWordbuilderGame(category, targetScore);
+        tilesRef.current = newGame.initialTiles;
+        reserveQueueRef.current = newGame.reserveQueue;
+        clearedCountRef.current = 0;
+        filledSlotCountRef.current = 0;
+        isWordCompletingRef.current = false;
+
         setGameState(newGame);
         setTiles(newGame.initialTiles);
-        setReserveQueue(newGame.reserveQueue);
-        setClearedCount(0);
         setCurrentWordIndex(0);
         setFilledSlotCount(0);
-        setIsWordCompleting(false);
         setWrongTileId(null);
         setRefillingTileIds(new Set());
+
+        return () => {
+            timeoutsRef.current.forEach(clearTimeout);
+            timeoutsRef.current = [];
+        };
     }, [category, targetScore]);
 
     const currentWord: TargetWord | undefined = gameState?.words[currentWordIndex];
@@ -105,24 +123,27 @@ const WordbuilderDrill: React.FC<WordbuilderDrillProps> = ({
 
     // Handle tile selection
     const handleTileClick = useCallback((tileId: number) => {
-        if (!isActive || !currentWord || isWordCompleting) return;
+        if (!isActive || !currentWord || isWordCompletingRef.current) return;
 
-        const tile = tiles[tileId];
+        const tile = tilesRef.current[tileId];
         if (!tile || tile.isUsed) return;
 
-        const expectedSlot = currentWord.slots[filledSlotCount];
+        const expectedSlot = currentWord.slots[filledSlotCountRef.current];
         if (!expectedSlot) return;
 
         if (tile.char === expectedSlot.char) {
             // Correct letter clicked!
-            const nextCleared = clearedCount + 1;
-            setClearedCount(nextCleared);
+            const nextCleared = clearedCountRef.current + 1;
+            clearedCountRef.current = nextCleared;
 
             // 1. Mark tile as used -> animates out
-            setTiles(prev => prev.map(t => t.id === tileId ? { ...t, isUsed: true } : t));
+            const updatedTiles = tilesRef.current.map(t => t.id === tileId ? { ...t, isUsed: true } : t);
+            tilesRef.current = updatedTiles;
+            setTiles(updatedTiles);
 
             // 2. Fill the active slot
-            const nextFilled = filledSlotCount + 1;
+            const nextFilled = filledSlotCountRef.current + 1;
+            filledSlotCountRef.current = nextFilled;
             setFilledSlotCount(nextFilled);
 
             // 3. Award score in DrillEngine
@@ -131,10 +152,10 @@ const WordbuilderDrill: React.FC<WordbuilderDrillProps> = ({
             // 4. Dynamic Refill:
             // "empty tiles start filling again with new tiles after 5 tiles, after that, when a tile disappear, another appears again on the empty spot"
             // "the new tiles appear on other empty tiles, not the one that just disappear"
-            if (nextCleared > 5 && reserveQueue.length > 0) {
-                // Find all OTHER currently empty spots on the board (excluding tileId that just disappeared)
-                const otherEmptySpotIds = tiles
-                    .filter(t => t.isUsed && t.id !== tileId)
+            if (nextCleared > 5 && reserveQueueRef.current.length > 0) {
+                // Exclude tileId that just disappeared AND any empty spot already reserved by an in-flight refill timeout
+                const otherEmptySpotIds = updatedTiles
+                    .filter(t => t.isUsed && t.id !== tileId && !pendingRefillSpotsRef.current.has(t.id))
                     .map(t => t.id);
 
                 // Select target spot from other empty tiles
@@ -142,18 +163,20 @@ const WordbuilderDrill: React.FC<WordbuilderDrillProps> = ({
                     ? otherEmptySpotIds[Math.floor(Math.random() * otherEmptySpotIds.length)]
                     : tileId;
 
-                const activeChars = tiles
-                    .filter(t => !t.isUsed && t.id !== tileId)
+                const activeChars = updatedTiles
+                    .filter(t => !t.isUsed)
                     .map(t => t.char);
 
-                const refillResult = getNextRefillLetter(currentWord, activeChars, reserveQueue);
+                const refillResult = getNextRefillLetter(currentWord, activeChars, reserveQueueRef.current);
                 if (refillResult) {
                     const { letter, updatedReserve } = refillResult;
-                    setReserveQueue(updatedReserve);
+                    reserveQueueRef.current = updatedReserve;
+                    pendingRefillSpotsRef.current.add(targetSpotId);
 
                     // Spawn the new tile at targetSpotId (not tileId) with smooth pop-in animation
-                    setTimeout(() => {
-                        setTiles(prev => prev.map(t => {
+                    const spawnTimer = setTimeout(() => {
+                        pendingRefillSpotsRef.current.delete(targetSpotId);
+                        tilesRef.current = tilesRef.current.map(t => {
                             if (t.id === targetSpotId) {
                                 return {
                                     ...t,
@@ -162,48 +185,49 @@ const WordbuilderDrill: React.FC<WordbuilderDrillProps> = ({
                                 };
                             }
                             return t;
-                        }));
+                        });
+                        setTiles(tilesRef.current);
 
                         setRefillingTileIds(prev => new Set(prev).add(targetSpotId));
-                        setTimeout(() => {
+                        const clearAnimTimer = setTimeout(() => {
                             setRefillingTileIds(prev => {
                                 const next = new Set(prev);
                                 next.delete(targetSpotId);
                                 return next;
                             });
                         }, 350);
+                        timeoutsRef.current.push(clearAnimTimer);
                     }, 240);
+                    timeoutsRef.current.push(spawnTimer);
                 }
             }
 
             // 5. Check if current word is completed
             if (nextFilled === currentWord.slots.length) {
-                setIsWordCompleting(true);
-                setTimeout(() => {
+                isWordCompletingRef.current = true;
+                const nextWordTimer = setTimeout(() => {
                     if (gameState && currentWordIndex + 1 < gameState.words.length) {
                         setCurrentWordIndex(prev => prev + 1);
+                        filledSlotCountRef.current = 0;
                         setFilledSlotCount(0);
-                        setIsWordCompleting(false);
+                        isWordCompletingRef.current = false;
                     } else {
                         // All words cleared! Board is now empty!
-                        setIsWordCompleting(false);
+                        isWordCompletingRef.current = false;
                     }
                 }, 500);
+                timeoutsRef.current.push(nextWordTimer);
             }
         } else {
             // Wrong letter clicked
             setWrongTileId(tileId);
             onWrong();
-            setTimeout(() => setWrongTileId(null), 450);
+            const wrongTimer = setTimeout(() => setWrongTileId(null), 450);
+            timeoutsRef.current.push(wrongTimer);
         }
     }, [
         isActive,
         currentWord,
-        filledSlotCount,
-        isWordCompleting,
-        tiles,
-        clearedCount,
-        reserveQueue,
         onCorrect,
         onWrong,
         gameState,

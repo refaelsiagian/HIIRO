@@ -50,7 +50,7 @@ export const GlobalBackground: React.FC = () => {
     }, [targetBg]);
 
     return (
-        <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
+        <div className="no-print fixed inset-0 -z-10 pointer-events-none overflow-hidden">
             {/* Previous gradient layer (stays visible under the new one while it fades in) */}
             {prevBg && (
                 <div 

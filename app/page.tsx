@@ -1,22 +1,25 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '../lib/supabase/client';
+import { ensureUserProfile } from '../lib/supabase/profiles';
+import { ensureGuestProgressBackedUp, restoreGuestData } from '../lib/supabase/syncProgress';
 
 const LandingPage: React.FC = () => {
     const router = useRouter();
-    const supabase = createClient();
+    const supabase = useMemo(() => createClient(), []);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const checkUser = async () => {
             const { data: { user } } = await supabase.auth.getUser();
             if (user) {
-                // If already logged in, redirect straight to /home
-                router.replace('/home');
+                const { profile } = await ensureUserProfile(supabase, user);
+                router.replace(profile.role === 'teacher' ? '/teacher' : '/home');
             } else {
+                restoreGuestData();
                 setLoading(false);
             }
         };
@@ -25,6 +28,7 @@ const LandingPage: React.FC = () => {
     }, [supabase, router]);
 
     const handleLogin = async () => {
+        ensureGuestProgressBackedUp();
         await supabase.auth.signInWithOAuth({
             provider: 'google',
             options: {

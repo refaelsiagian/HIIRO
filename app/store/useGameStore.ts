@@ -46,12 +46,14 @@ export const useGameStore = create<GameState>()(
                 newProgress[category][section] = { ...(newProgress[category][section] || {}) };
                 newProgress[category][section][group] = { ...(newProgress[category][section][group] || {}) };
                 
-                // Only save if it's a new high score for stars
-                const currentStars = newProgress[category][section][group][stage]?.stars || 0;
+                // Save if stars improved, OR if stars are tied (e.g. both 3 stars in Mugen) and score is a new personal record
+                const currentItem = newProgress[category][section][group][stage];
+                const currentStars = currentItem?.stars || 0;
+                const currentScore = currentItem?.score || 0;
                 let finalStars = currentStars;
-                let finalScore = newProgress[category][section][group][stage]?.score || score;
-                
-                if (stars > currentStars) {
+                let finalScore = currentScore;
+
+                if (stars > currentStars || (stars === currentStars && score > currentScore)) {
                     newProgress[category][section][group][stage] = { stars, score };
                     finalStars = stars;
                     finalScore = score;

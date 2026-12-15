@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { CharItem } from '../../types/kana';
 import { ChevronsLeft, ChevronLeft, Ban, ChevronRight, ChevronsRight } from 'lucide-react';
 
@@ -68,6 +68,7 @@ const FindFillDrill: React.FC<FindFillDrillProps> = ({ groupChars, onCorrect, on
     const [boards, setBoards] = useState<CharItem[][]>([]);
     const [hiddenBoards, setHiddenBoards] = useState<boolean[]>([false, false, false, false]);
     const [question, setQuestion] = useState(generateQuestion([], [false, false, false, false]));
+    const completingBoardsRef = useRef<boolean[]>([false, false, false, false]);
 
     useEffect(() => {
         if (boards.length === 0) {
@@ -93,6 +94,7 @@ const FindFillDrill: React.FC<FindFillDrillProps> = ({ groupChars, onCorrect, on
             if (newHidden[i]) {
                 newBoards[i] = generatePrefilledBoard();
                 newHidden[i] = false;
+                completingBoardsRef.current[i] = false;
             }
         }
 
@@ -108,10 +110,10 @@ const FindFillDrill: React.FC<FindFillDrillProps> = ({ groupChars, onCorrect, on
             }
         } else {
             const boardIndex = actionType;
-            const targetBoard = boards[boardIndex]; 
+            const targetBoard = newBoards[boardIndex]; 
             
-            if (hiddenBoards[boardIndex]) {
-                return; // Ignore clicks on disappeared boards
+            if (newHidden[boardIndex] || completingBoardsRef.current[boardIndex]) {
+                return; // Ignore clicks on disappeared or completing boards
             }
 
             if (!question.isMatch) {
@@ -127,13 +129,13 @@ const FindFillDrill: React.FC<FindFillDrillProps> = ({ groupChars, onCorrect, on
                     newBoards[boardIndex] = [...targetBoard, question.char];
                     
                     if (newBoards[boardIndex].length >= capacity) {
-                        // Board completed!
+                        // Board completed! Lock against rapid duplicate clicks during fade-out
+                        completingBoardsRef.current[boardIndex] = true;
                         setBoards(newBoards); // Show the completed board briefly
                         setHiddenBoards(newHidden); // Commit any restored boards!
                         
                         // We simulate the board being hidden for the next question generation
-                        const futureHidden = [...newHidden];
-                        futureHidden[boardIndex] = true;
+                        const futureHidden = newHidden.map((h, i) => h || completingBoardsRef.current[i]);
                         setQuestion(generateQuestion(newBoards, futureHidden, question.char.r));
                         
                         setTimeout(() => {
@@ -145,6 +147,7 @@ const FindFillDrill: React.FC<FindFillDrillProps> = ({ groupChars, onCorrect, on
                                 nextHidden[boardIndex] = true;
                                 return nextHidden;
                             });
+                            completingBoardsRef.current[boardIndex] = false;
                         }, 500);
                         
                         return; // Early return to prevent normal state update below

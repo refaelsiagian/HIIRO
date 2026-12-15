@@ -272,7 +272,6 @@ export const MUGEN_STAGES_PRESET: StageConfig[] = [
     starThresholds: [20, 40, 60],
     options: {
       pairsPerWave: 8,
-      waveCount: 999,
       isEndless: true,
       peekSeconds: 5,
     },

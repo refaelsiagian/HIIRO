@@ -123,7 +123,7 @@ const FlipItDrill: React.FC<FlipItDrillProps> = ({
 }) => {
     // Resolve pairsPerWave: prop > totalCards/2 > default 8 (16 tiles)
     const pairsPerWave = propPairsPerWave ?? (totalCards ? Math.floor(totalCards / 2) : 8);
-    const waveCount = propWaveCount ?? 2;
+    const waveCount = isEndless ? 1 : (propWaveCount ?? 2);
     const peekDurationMs = (peekSeconds ?? 0) * 1000;
     const shouldPeek = peekDurationMs > 0;
 
@@ -143,26 +143,55 @@ const FlipItDrill: React.FC<FlipItDrillProps> = ({
     const [isWaveEntering, setIsWaveEntering] = useState(false);
     const [isPeeking, setIsPeeking] = useState(shouldPeek);
     const peekTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
+    const peekRemainingMsRef = React.useRef<number>(shouldPeek ? peekDurationMs : 0);
+    const peekStartedAtRef = React.useRef<number | null>(null);
 
     const triggerPeek = useCallback((durationMs: number) => {
         if (durationMs <= 0) return;
-        setIsPeeking(true);
         if (peekTimeoutRef.current) clearTimeout(peekTimeoutRef.current);
-        peekTimeoutRef.current = setTimeout(() => {
-            setCards(prev => prev.map(c => c.isMatched ? c : { ...c, isFlipped: false }));
-            setIsPeeking(false);
-        }, durationMs);
+        peekRemainingMsRef.current = durationMs;
+        peekStartedAtRef.current = null;
+        setIsPeeking(true);
     }, []);
 
-    // Initial mount peek
+    // Pause-aware peek countdown: only ticks while game is active (not during Ready/Pause)
     useEffect(() => {
-        if (shouldPeek) {
-            triggerPeek(peekDurationMs);
+        if (!isPeeking) return;
+
+        if (!isActive) {
+            if (peekTimeoutRef.current) {
+                clearTimeout(peekTimeoutRef.current);
+                peekTimeoutRef.current = null;
+            }
+            if (peekStartedAtRef.current !== null) {
+                const elapsed = Date.now() - peekStartedAtRef.current;
+                peekRemainingMsRef.current = Math.max(0, peekRemainingMsRef.current - elapsed);
+                peekStartedAtRef.current = null;
+            }
+            return;
         }
+
+        const remaining = peekRemainingMsRef.current;
+        peekStartedAtRef.current = Date.now();
+        peekTimeoutRef.current = setTimeout(() => {
+            peekRemainingMsRef.current = 0;
+            peekStartedAtRef.current = null;
+            setCards(prev => prev.map(c => c.isMatched ? c : { ...c, isFlipped: false }));
+            setIsPeeking(false);
+        }, remaining);
+
         return () => {
-            if (peekTimeoutRef.current) clearTimeout(peekTimeoutRef.current);
+            if (peekTimeoutRef.current) {
+                clearTimeout(peekTimeoutRef.current);
+                peekTimeoutRef.current = null;
+            }
+            if (peekStartedAtRef.current !== null) {
+                const elapsed = Date.now() - peekStartedAtRef.current;
+                peekRemainingMsRef.current = Math.max(0, peekRemainingMsRef.current - elapsed);
+                peekStartedAtRef.current = null;
+            }
         };
-    }, [shouldPeek, peekDurationMs, triggerPeek]);
+    }, [isPeeking, isActive]);
 
     // Sync if waves change (e.g. stage restarts or changes)
     const prevWavesRef = React.useRef(waves);

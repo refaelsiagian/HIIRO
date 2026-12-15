@@ -173,10 +173,12 @@ export const PostGameOverlay: React.FC<PostGameOverlayProps> = ({
                     <div className="flex flex-col items-center my-auto px-1 gap-4">
                         {/* Petal Flower Section */}
                         <div className="flex flex-col items-center shrink-0 mt-3 mb-2">
-                            <div className="relative flex items-center justify-center w-28 h-28">
-                                <div className="petal-flower-modal">
-                                    <PetalFlower starsEarned={currentPetals} highestPetals={highestPetals} />
-                                </div>
+                            <div className="relative flex items-center justify-center">
+                                <PetalFlower
+                                    starsEarned={currentPetals}
+                                    highestPetals={highestPetals}
+                                    className="w-28 h-28 sm:w-36 sm:h-36"
+                                />
                             </div>
                             <div className="mt-2 text-center">
                                 <p className="font-arbutus font-medium text-xs sm:text-base">
