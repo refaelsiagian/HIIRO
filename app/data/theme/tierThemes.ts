@@ -33,7 +33,8 @@ export interface RoomTheme {
   starColor: string;      // Hex color for star fill & text
   
   // Interactive Drill Elements
-  petalBg: string;        // Hex color for shuriken/petal buttons in drills
+  petalBg: string;        // Hex color for petals and dark accents
+  petalLightBg: string;   // Light theme color for interactive shuriken buttons in drills
   
   // Character Selector Highlight
   letterHighlight: string; // Hex color for active letter highlight & bottom border
@@ -61,6 +62,7 @@ export const TIER_THEMES: Record<'hiragana' | 'katakana', Record<CardTier, TierT
         fontColor: '#6F3E28',
         starColor: '#CC6E34',
         petalBg: '#CC6E34',
+        petalLightBg: '#FFB7A3',
         letterHighlight: '#A55B38',
       },
     },
@@ -79,6 +81,7 @@ export const TIER_THEMES: Record<'hiragana' | 'katakana', Record<CardTier, TierT
         fontColor: '#1F4712',
         starColor: '#709360',
         petalBg: '#709360',
+        petalLightBg: '#A8CB98',
         letterHighlight: '#709360',
       },
     },
@@ -98,6 +101,7 @@ export const TIER_THEMES: Record<'hiragana' | 'katakana', Record<CardTier, TierT
         fontColor: '#6F2828',
         starColor: '#CE5252',
         petalBg: '#CE5252',
+        petalLightBg: '#FF9E9E',
         letterHighlight: '#CE5252',
       },
     },
@@ -116,6 +120,7 @@ export const TIER_THEMES: Record<'hiragana' | 'katakana', Record<CardTier, TierT
         fontColor: '#4A286F',
         starColor: '#8F5ABD',
         petalBg: '#8F5ABD',
+        petalLightBg: '#CCAEE8',
         letterHighlight: '#8F5ABD',
       },
     },
@@ -136,6 +141,7 @@ export const TIER_THEMES: Record<'hiragana' | 'katakana', Record<CardTier, TierT
         fontColor: '#6F3E28',
         starColor: '#CC6E34',
         petalBg: '#CC6E34',
+        petalLightBg: '#FFB7A3',
         letterHighlight: '#A55B38',
       },
     },
@@ -154,6 +160,7 @@ export const TIER_THEMES: Record<'hiragana' | 'katakana', Record<CardTier, TierT
         fontColor: '#1F4712',
         starColor: '#709360',
         petalBg: '#709360',
+        petalLightBg: '#A8CB98',
         letterHighlight: '#709360',
       },
     },
@@ -173,6 +180,7 @@ export const TIER_THEMES: Record<'hiragana' | 'katakana', Record<CardTier, TierT
         fontColor: '#6F2828',
         starColor: '#CE5252',
         petalBg: '#CE5252',
+        petalLightBg: '#FF9E9E',
         letterHighlight: '#CE5252',
       },
     },
@@ -191,6 +199,7 @@ export const TIER_THEMES: Record<'hiragana' | 'katakana', Record<CardTier, TierT
         fontColor: '#4A286F',
         starColor: '#8F5ABD',
         petalBg: '#8F5ABD',
+        petalLightBg: '#CCAEE8',
         letterHighlight: '#8F5ABD',
       },
     },

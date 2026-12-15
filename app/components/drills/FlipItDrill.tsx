@@ -321,8 +321,8 @@ const FlipItDrill: React.FC<FlipItDrillProps> = ({
     return (
         <div className="flex flex-col items-center justify-center w-full h-full text-[#5C3A21] relative">
             {/* Header with Wave Indicator */}
-            <div className="absolute top-0 md:-top-8 w-full flex flex-col items-center">
-                <h2 className="text-xl font-bold font-sans">Flip and Match</h2>
+            <div className="w-full flex flex-col items-center mb-3 sm:mb-4 md:mb-5 shrink-0">
+                <h2 className="text-lg sm:text-xl font-bold font-sans">Flip and Match</h2>
                 {isPeeking ? (
                     <span className="text-xs font-semibold px-3 py-0.5 rounded-full mt-1 transition-all duration-300 bg-[#DF7956] text-white animate-pulse shadow-sm">
                         Ingat posisinya...
@@ -339,9 +339,9 @@ const FlipItDrill: React.FC<FlipItDrillProps> = ({
             </div>
 
             {/* Grid */}
-            <div className="mt-8 md:mt-10 px-4">
+            <div className="px-4">
                 <div className={`
-                    grid gap-2 sm:gap-3 md:gap-3.5
+                    grid gap-2 sm:gap-2.5 md:gap-3
                     ${isLargeGrid ? 'grid-cols-6 max-w-4xl' : 'grid-cols-4 max-w-xl'}
                 `}>
                     {cards.map((card, index) => {
@@ -358,7 +358,7 @@ const FlipItDrill: React.FC<FlipItDrillProps> = ({
                                 onClick={() => handleCardClick(index)}
                                 disabled={card.isMatched || card.isFlipped || isTransitioning || isPeeking}
                                 className={`
-                                    relative w-14 h-16 sm:w-18 sm:h-20 md:w-20 md:h-24 rounded-lg transition-all duration-300 transform-gpu
+                                    relative w-14 h-16 sm:w-16 sm:h-18 md:w-19 md:h-21 2xl:w-20 2xl:h-24 rounded-lg transition-all duration-300 transform-gpu
                                     ${card.isMatched ? 'opacity-0 pointer-events-none' : 'cursor-pointer drop-shadow-sm'}
                                     ${!isVisible && !isTransitioning && !isPeeking && 'hover:-translate-y-1'}
                                     ${isWaveEntering ? 'animate-domino' : ''}
@@ -400,7 +400,7 @@ const FlipItDrill: React.FC<FlipItDrillProps> = ({
             </div>
 
             {/* Match Button */}
-            <div className="mt-5 md:mt-6 flex justify-center w-full">
+            <div className="mt-4 md:mt-5 flex justify-center w-full shrink-0">
                 <button
                     onClick={handleMatchClick}
                     disabled={flippedIndices.length !== 2 || isTransitioning || isPeeking}

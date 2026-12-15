@@ -115,17 +115,17 @@ const CheckTruthDrill: React.FC<CheckTruthDrillProps> = ({ groupChars, onCorrect
     if (!question) return <div>Loading...</div>;
 
     return (
-        <div className="flex flex-col items-center justify-center w-full h-full text-[#5C3A21] relative">
-            <div className="absolute top-0 md:-top-8 w-full flex justify-center">
-                <h2 className="text-xl font-bold font-sans">Periksa kebenarannya</h2>
+        <div className="flex flex-col items-center justify-center w-full h-full text-[#5C3A21] relative px-4">
+            <div className="w-full flex justify-center mb-4 sm:mb-6 md:mb-7 shrink-0">
+                <h2 className="text-lg sm:text-xl font-bold font-sans text-center">Periksa kebenarannya</h2>
             </div>
 
-            <div className="flex flex-col items-center justify-center mt-6 md:mt-8 w-full max-w-xl md:max-w-2xl px-4">
+            <div className="flex flex-col items-center justify-center w-full max-w-xl md:max-w-2xl">
                 
                 {/* 6 Pairs Grid */}
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 md:gap-5 w-full mb-8 sm:mb-10 md:mb-12">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 md:gap-5 w-full mb-6 sm:mb-8 md:mb-10">
                     {question.pairs.map((pair, idx) => (
-                        <div key={idx} className="flex flex-col items-center justify-center bg-white/20 py-3 px-4 sm:py-4 sm:px-6 rounded-lg drop-shadow-sm border-2 border-[#FFB7A3]/30">
+                        <div key={idx} className="flex flex-col items-center justify-center bg-white/20 py-2.5 px-4 sm:py-3.5 sm:px-5 md:py-4 md:px-6 rounded-lg drop-shadow-sm border-2 border-[#FFB7A3]/30">
                             <span className={`text-5xl sm:text-6xl md:text-6xl text-[#5C3A21] ${!isSansSerif ? 'font-serif' : 'font-sans'} leading-none`}>
                                 {pair.kana}
                             </span>
@@ -137,7 +137,7 @@ const CheckTruthDrill: React.FC<CheckTruthDrillProps> = ({ groupChars, onCorrect
                 </div>
 
                 {/* Statement */}
-                <div className="mb-5 md:mb-6 text-center">
+                <div className="mb-4 sm:mb-5 md:mb-6 text-center">
                     <p className="text-xl sm:text-2xl md:text-2xl font-bold">"{question.statementText}"</p>
                 </div>
 

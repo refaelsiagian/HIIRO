@@ -111,6 +111,7 @@ const StageSelection: React.FC = () => {
                 '--theme-font-color': room.fontColor,
                 '--theme-star-color': room.starColor,
                 '--theme-petal-bg': room.petalBg,
+                '--theme-petal-light-bg': room.petalLightBg,
                 '--theme-letter-highlight': room.letterHighlight,
             } as React.CSSProperties}
         >

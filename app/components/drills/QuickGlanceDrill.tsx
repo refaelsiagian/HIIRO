@@ -175,11 +175,11 @@ const QuickGlanceDrill: React.FC<QuickGlanceDrillProps> = ({
     const isCustomGrid = is36Pairs || is45Pairs;
 
     return (
-        <div className="flex flex-col items-center justify-center w-full h-full text-[#5C3A21] relative pb-6 md:pb-12 select-none">
+        <div className="flex flex-col items-center justify-center w-full h-full text-[#5C3A21] relative pt-1 sm:pt-2 pb-4 md:pb-8 select-none min-h-0">
             
             {/* Header & Progress Bar */}
-            <div className="absolute top-0 w-full flex flex-col items-center px-4 max-w-2xl md:-top-6">
-                <h2 className="text-xl font-bold font-sans mb-4">Quick Glance</h2>
+            <div className="w-full flex flex-col items-center px-4 max-w-2xl shrink-0 mb-4 sm:mb-6 md:mb-7">
+                <h2 className="text-lg sm:text-xl font-bold font-sans mb-2.5 sm:mb-3.5">Quick Glance</h2>
                 <GlanceTimerBar
                     durationMs={timeLimitMs}
                     isActive={!!isActive}
@@ -189,7 +189,7 @@ const QuickGlanceDrill: React.FC<QuickGlanceDrillProps> = ({
             </div>
 
             {/* Grid */}
-            <div className="mt-8 sm:mt-10 md:mt-24 w-full max-w-6xl px-1 sm:px-2 overflow-y-auto hide-scrollbar flex justify-center pb-4">
+            <div className="w-full max-w-6xl px-1 sm:px-2 overflow-y-auto hide-scrollbar flex justify-center pb-2 min-h-0">
                 <div 
                     className={`grid justify-center ${
                         is36Pairs 

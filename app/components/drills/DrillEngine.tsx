@@ -213,6 +213,7 @@ const DrillEngine: React.FC<DrillEngineProps> = ({
                 '--theme-font-color': activeRoom.fontColor,
                 '--theme-star-color': activeRoom.starColor,
                 '--theme-petal-bg': activeRoom.petalBg,
+                '--theme-petal-light-bg': activeRoom.petalLightBg,
                 '--theme-letter-highlight': activeRoom.letterHighlight,
             } as React.CSSProperties}
         >
@@ -306,7 +307,7 @@ const DrillEngine: React.FC<DrillEngineProps> = ({
             </div>
 
             {/* Game Content */}
-            <div key={resetKey} className="w-full max-w-6xl 2xl:max-w-7xl pb-1 sm:pb-6 flex-1 flex flex-col items-center justify-center relative min-h-0">
+            <div key={resetKey} className="w-full max-w-6xl 2xl:max-w-7xl pt-2 sm:pt-4 pb-1 sm:pb-6 flex-1 flex flex-col items-center justify-center relative min-h-0">
                 {children({ 
                     onCorrect: handleCorrect, 
                     onWrong: handleWrong, 

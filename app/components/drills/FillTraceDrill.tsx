@@ -150,16 +150,16 @@ const FillTraceDrill: React.FC<FillTraceDrillProps> = ({ groupChars, onCorrect, 
 
     return (
         <div className="flex flex-col items-center justify-center w-full h-full text-[#5C3A21] relative select-none">
-            <div className="absolute top-0 md:-top-8 w-full flex justify-center">
-                <h2 className={`text-xl font-bold font-sans ${wrongAttempt ? 'text-red-500' : ''}`}>
+            <div className="w-full flex justify-center mb-5 sm:mb-7 md:mb-8 px-4 shrink-0 text-center">
+                <h2 className={`text-lg sm:text-xl font-bold font-sans ${wrongAttempt ? 'text-red-500' : ''}`}>
                     {message}
                 </h2>
             </div>
             
-            <div className="flex flex-col items-center justify-center w-full mt-12">
+            <div className="flex flex-col items-center justify-center w-full">
                 
                 {/* Spots row */}
-                <div className="flex justify-center items-end gap-3 sm:gap-4 md:gap-6 min-h-[5rem] sm:min-h-[6rem] md:min-h-[7rem] mb-12 sm:mb-16 px-4 w-full max-w-5xl overflow-x-auto hide-scrollbar">
+                <div className="flex justify-center items-end gap-3 sm:gap-4 md:gap-6 min-h-[5rem] sm:min-h-[6rem] md:min-h-[6.5rem] mb-8 sm:mb-10 md:mb-12 px-4 w-full max-w-5xl overflow-x-auto hide-scrollbar">
                     {sequence.map((item, index) => {
                         const isMemoryVisible = isVisibleInMemory(index);
                         const targetIndex = fillOrder[currentStep];
@@ -170,7 +170,7 @@ const FillTraceDrill: React.FC<FillTraceDrillProps> = ({ groupChars, onCorrect, 
                         return (
                             <div 
                                 key={index} 
-                                className={`flex items-end justify-center pb-2 h-20 sm:h-24 md:h-28 flex-shrink-0 transition-all duration-300 relative rounded-t-lg ${
+                                className={`flex items-end justify-center pb-2 h-20 sm:h-24 md:h-26 flex-shrink-0 transition-all duration-300 relative rounded-t-lg ${
                                     isCompound 
                                         ? 'w-24 sm:w-28 md:w-32' 
                                         : 'w-14 sm:w-16 md:w-20'
@@ -216,7 +216,7 @@ const FillTraceDrill: React.FC<FillTraceDrillProps> = ({ groupChars, onCorrect, 
                                         <div 
                                             className="absolute inset-0 w-full h-full bg-[#FFB7A3]"
                                             style={{ 
-                                                backgroundColor: 'var(--theme-petal-bg, #FFB7A3)',
+                                                backgroundColor: 'var(--theme-petal-light-bg, #FFB7A3)',
                                                 maskImage: 'url(/icons/shuriken.svg)', 
                                                 WebkitMaskImage: 'url(/icons/shuriken.svg)', 
                                                 maskSize: 'contain', 

@@ -171,7 +171,7 @@ const FindFillDrill: React.FC<FindFillDrillProps> = ({ groupChars, onCorrect, on
             <div 
                 key={index} 
                 onClick={() => handleAction(index)}
-                className={`relative w-[100px] h-[400px] md:w-[120px] md:h-[500px] flex justify-center items-center transition-all duration-500 cursor-pointer hover:brightness-105 ${
+                className={`relative w-[100px] h-[380px] md:w-[116px] md:h-[420px] 2xl:w-[120px] 2xl:h-[500px] flex justify-center items-center transition-all duration-500 cursor-pointer hover:brightness-105 ${
                     isHidden ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100'
                 }`}
             >
@@ -191,7 +191,7 @@ const FindFillDrill: React.FC<FindFillDrillProps> = ({ groupChars, onCorrect, on
                 />
                 
                 {/* Slots */}
-                <div className="relative z-10 w-full h-full flex flex-col items-center justify-between py-12 md:py-16">
+                <div className="relative z-10 w-full h-full flex flex-col items-center justify-between py-10 md:py-11 2xl:py-16">
                     {Array.from({ length: capacity }).map((_, slotIdx) => {
                         const isFilled = slotIdx < board.length;
                         const charItem = isFilled ? board[slotIdx] : null;
@@ -228,7 +228,7 @@ const FindFillDrill: React.FC<FindFillDrillProps> = ({ groupChars, onCorrect, on
                 key={index}
                 onClick={() => handleAction(index)}
                 disabled={isHidden || !isActive}
-                className={`relative flex-1 max-w-[84px] h-[310px] sm:h-[340px] flex justify-center items-center transition-all duration-300 active:scale-95 cursor-pointer select-none ${
+                className={`relative flex-1 max-w-[84px] h-[275px] sm:h-[320px] flex justify-center items-center transition-all duration-300 active:scale-95 cursor-pointer select-none ${
                     isHidden ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100 hover:brightness-105 drop-shadow-md'
                 }`}
             >
@@ -248,14 +248,14 @@ const FindFillDrill: React.FC<FindFillDrillProps> = ({ groupChars, onCorrect, on
                 />
                 
                 {/* Slots */}
-                <div className="relative z-10 w-full h-full flex flex-col items-center justify-between py-10 sm:py-11">
+                <div className="relative z-10 w-full h-full flex flex-col items-center justify-between py-8 sm:py-10">
                     {Array.from({ length: capacity }).map((_, slotIdx) => {
                         const isFilled = slotIdx < board.length;
                         const charItem = isFilled ? board[slotIdx] : null;
                         const isCompound = charItem ? charItem.k.length > 1 : false;
 
                         return (
-                            <div key={slotIdx} className="w-full px-1 h-10 flex items-center justify-center">
+                            <div key={slotIdx} className="w-full px-1 h-9 sm:h-10 flex items-center justify-center">
                                 {isFilled && charItem ? (
                                     <span 
                                         className={`whitespace-nowrap leading-none select-none text-[#5C3A21] ${
@@ -279,8 +279,8 @@ const FindFillDrill: React.FC<FindFillDrillProps> = ({ groupChars, onCorrect, on
 
     return (
         <>
-            {/* DESKTOP VIEW (>= md) - 100% UNTOUCHED ORIGINAL LAYOUT */}
-            <div className="hidden md:flex flex-col items-center justify-center w-full h-full text-[#5C3A21] relative select-none -translate-y-6 sm:-translate-y-8 md:-translate-y-10">
+            {/* DESKTOP VIEW (>= md) - IN-FLOW CENTERED LAYOUT */}
+            <div className="hidden md:flex flex-col items-center justify-center w-full h-full text-[#5C3A21] relative select-none">
                 {/* Title / Instruction: close to boards */}
                 <div className="w-full flex justify-center mb-3 md:mb-4">
                     <h2 className="text-lg md:text-xl font-bold font-sans opacity-90">Tentukan letaknya</h2>
@@ -296,23 +296,23 @@ const FindFillDrill: React.FC<FindFillDrillProps> = ({ groupChars, onCorrect, on
 
                     {/* Center Control */}
                     <div className="flex flex-col items-center justify-center">
-                        <div className="flex flex-col items-center justify-center h-[260px] md:h-[300px]">
+                        <div className="flex flex-col items-center justify-center h-[220px] md:h-[240px] 2xl:h-[300px]">
                             <span 
                                 className={`whitespace-nowrap select-none leading-none text-[#5C3A21] ${
                                     question.char.k.length > 1
-                                        ? 'text-[100px] sm:text-[130px] md:text-[160px]'
-                                        : 'text-[120px] md:text-[180px]'
+                                        ? 'text-[100px] sm:text-[130px] md:text-[140px] 2xl:text-[160px]'
+                                        : 'text-[120px] md:text-[150px] 2xl:text-[180px]'
                                 } ${!isSansSerif ? 'font-serif' : 'font-sans'}`}
                             >
                                 {question.char.k}
                             </span>
-                            <span className="text-4xl md:text-5xl font-arbutus text-[#5C3A21] mt-6 md:mt-8">
+                            <span className="text-4xl md:text-4xl 2xl:text-5xl font-arbutus text-[#5C3A21] mt-4 md:mt-5 2xl:mt-8">
                                 {question.romaji}
                             </span>
                         </div>
 
                         {/* Buttons */}
-                        <div className="flex space-x-4 md:space-x-6 mt-16 md:mt-20">
+                        <div className="flex space-x-4 md:space-x-6 mt-10 md:mt-12 2xl:mt-20">
                             {[
                                 { action: 0, icon: <ChevronsLeft size={28} /> },
                                 { action: 1, icon: <ChevronLeft size={28} /> },
@@ -356,10 +356,10 @@ const FindFillDrill: React.FC<FindFillDrillProps> = ({ groupChars, onCorrect, on
             </div>
 
             {/* MOBILE VIEW (< md) - VERTICAL FLOW: KANA TOP, BOARDS MIDDLE, DISCARD BOTTOM */}
-            <div className="flex md:hidden flex-1 w-full max-w-md mx-auto flex-col items-center justify-center text-[#5C3A21] relative select-none min-h-0 px-2 py-2 -translate-y-6 sm:-translate-y-8">
+            <div className="flex md:hidden flex-1 w-full max-w-md mx-auto flex-col items-center justify-center text-[#5C3A21] relative select-none min-h-0 px-2 py-1">
                 
                 {/* Top Section: Title & Question Card - comfortably spaced from progress bar */}
-                <div className="w-full flex flex-col items-center mb-3 sm:mb-5 shrink-0 pt-1">
+                <div className="w-full flex flex-col items-center mb-2 sm:mb-4 shrink-0 pt-1">
                     <h2 className="text-base font-bold font-sans opacity-90 mb-0.5">Tentukan letaknya</h2>
                     
                     <div className="flex flex-col items-center justify-center py-0.5">
@@ -384,11 +384,11 @@ const FindFillDrill: React.FC<FindFillDrillProps> = ({ groupChars, onCorrect, on
                 </div>
 
                 {/* Bottom Section: Single Discard / Ban Button */}
-                <div className="w-full flex flex-col items-center justify-center shrink-0 mt-5 sm:mt-7 pb-2">
+                <div className="w-full flex flex-col items-center justify-center shrink-0 mt-3 sm:mt-5 pb-1">
                     <button
                         onClick={() => handleAction('discard')}
                         disabled={!isActive}
-                        className="relative w-16 h-16 sm:w-18 sm:h-18 flex items-center justify-center transition-transform hover:scale-105 active:scale-95 drop-shadow-lg cursor-pointer"
+                        className="relative w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center transition-transform hover:scale-105 active:scale-95 drop-shadow-lg cursor-pointer"
                         title="Buang / Mismatch"
                     >
                         <div 

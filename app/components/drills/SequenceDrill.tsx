@@ -175,7 +175,7 @@ const SequenceDrill: React.FC<SequenceDrillProps> = ({ groupChars, onCorrect, on
                 <div 
                     className="absolute inset-0 w-full h-full bg-[#FFB7A3]"
                     style={{ 
-                        backgroundColor: 'var(--theme-petal-bg, #FFB7A3)',
+                        backgroundColor: 'var(--theme-petal-light-bg, #FFB7A3)',
                         maskImage: 'url(/icons/shuriken.svg)', 
                         WebkitMaskImage: 'url(/icons/shuriken.svg)', 
                         maskSize: 'contain', 
@@ -197,11 +197,11 @@ const SequenceDrill: React.FC<SequenceDrillProps> = ({ groupChars, onCorrect, on
         <>
             {/* DESKTOP VIEW (>= md) */}
             <div className="hidden md:flex flex-col items-center justify-center w-full h-full text-[#5C3A21] select-none">
-                <div className="flex flex-col items-center justify-center min-h-[350px] w-full mt-12 relative">
-                    {/* Absolute positioning keeps the message stuck in place right above the drill content */}
-                    <div className="absolute -top-20 w-full flex justify-center">
-                        <h2 className="text-xl font-bold font-sans">{message}</h2>
-                    </div>
+                {/* In-flow header above fixed-min-height drill content keeps position stable across phases */}
+                <div className="w-full flex justify-center mb-5 md:mb-7 shrink-0">
+                    <h2 className="text-xl font-bold font-sans">{message}</h2>
+                </div>
+                <div className="flex flex-col items-center justify-center min-h-[320px] w-full relative">
                     {isDisplaying ? (
                         <div className="flex items-center justify-center min-h-[200px] sm:min-h-[240px]">
                             {displayIndex < sequenceLength && (
@@ -265,7 +265,7 @@ const SequenceDrill: React.FC<SequenceDrillProps> = ({ groupChars, onCorrect, on
                                             <div 
                                                 className="absolute inset-0 w-full h-full bg-[#FFB7A3]"
                                                 style={{ 
-                                                    backgroundColor: 'var(--theme-petal-bg, #FFB7A3)',
+                                                    backgroundColor: 'var(--theme-petal-light-bg, #FFB7A3)',
                                                     maskImage: 'url(/icons/shuriken.svg)', 
                                                     WebkitMaskImage: 'url(/icons/shuriken.svg)', 
                                                     maskSize: 'contain', 
@@ -292,7 +292,7 @@ const SequenceDrill: React.FC<SequenceDrillProps> = ({ groupChars, onCorrect, on
             {/* MOBILE VIEW (< md) - SPECIALIZED FOR TOUCH & COMPACT SCREENS */}
             <div className="flex md:hidden flex-1 w-full max-w-md mx-auto flex-col items-center justify-between text-[#5C3A21] relative select-none min-h-0">
                 {/* Mobile Message Header */}
-                <div className="w-full flex justify-center pt-1 pb-2 shrink-0">
+                <div className="w-full flex justify-center pt-2 pb-2 shrink-0">
                     <h2 className="text-lg font-bold font-sans tracking-wide text-center">{message}</h2>
                 </div>
 
