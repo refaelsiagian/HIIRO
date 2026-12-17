@@ -1,6 +1,15 @@
 export interface CharItem {
   k: string; // kana
   r: string; // romaji
+  category?: 'hiragana' | 'katakana';
+}
+
+export function detectKanaCategory(groupChars?: CharItem[]): 'hiragana' | 'katakana' {
+  if (groupChars && groupChars.length > 0 && groupChars[0].category) {
+    return groupChars[0].category;
+  }
+  const first = groupChars?.[0]?.k || '';
+  return /[\u30A0-\u30FF]/.test(first) ? 'katakana' : 'hiragana';
 }
 
 export interface GroupData {

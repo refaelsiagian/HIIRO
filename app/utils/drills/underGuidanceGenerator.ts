@@ -46,7 +46,7 @@ interface GuidanceData {
 
 const guidanceData = guidanceDataRaw as GuidanceData;
 
-const wordRomajiMap: Record<string, string> = {
+export const WORD_ROMAJI_MAP: Record<string, string> = {
     // Objects
     'ないふ': 'naifu', 'ナイフ': 'naifu',
     'ふぉーく': 'fooku', 'フォーク': 'fooku',
@@ -261,7 +261,7 @@ export function generateUnderGuidanceQuestion(category: 'hiragana' | 'katakana' 
         template.kanaParticle3
     ].filter(Boolean);
 
-    const getRomaji = (text: string) => wordRomajiMap[text] || text;
+    const getRomaji = (text: string) => WORD_ROMAJI_MAP[text] || text;
 
     // Bank tokens: ALL words and particles used in the 4 guide sentences
     const rawBank: GuidanceToken[] = [

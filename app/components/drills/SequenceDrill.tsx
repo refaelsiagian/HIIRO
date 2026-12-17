@@ -22,7 +22,7 @@ const SequenceDrill: React.FC<SequenceDrillProps> = ({ groupChars, onCorrect, on
         // Fallback for empty groups
         if (!chars || chars.length === 0) return { newSequence: [], newOptions: [] };
         
-        let seq: CharItem[] = [];
+        const seq: CharItem[] = [];
 
         if (level === 2) {
             // Level 2: Characters may repeat in the sequence, but not immediately adjacent

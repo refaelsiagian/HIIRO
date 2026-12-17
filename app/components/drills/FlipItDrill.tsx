@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { CharItem } from '../../types/kana';
-import { Check, Sparkles } from 'lucide-react';
+import { Check } from 'lucide-react';
 
 interface FlipItDrillProps {
     groupChars: CharItem[];
@@ -60,7 +60,7 @@ function buildWaves(groupChars: CharItem[], pairsPerWave: number, waveCount: num
     
     // Wave 2
     const remaining = shuffled.slice(pairsPerWave, pairsPerWave * 2);
-    let wave2: CharItem[] = [...remaining];
+    const wave2: CharItem[] = [...remaining];
     
     if (wave2.length < pairsPerWave) {
         const needed = pairsPerWave - wave2.length;
@@ -192,22 +192,6 @@ const FlipItDrill: React.FC<FlipItDrillProps> = ({
             }
         };
     }, [isPeeking, isActive]);
-
-    // Sync if waves change (e.g. stage restarts or changes)
-    const prevWavesRef = React.useRef(waves);
-    useEffect(() => {
-        if (prevWavesRef.current !== waves && waves.length > 0) {
-            prevWavesRef.current = waves;
-            setCurrentWaveIndex(0);
-            setCards(createCardsForWave(waves[0], 0, shouldPeek));
-            setFlippedIndices([]);
-            setIsTransitioning(false);
-            setIsWaveEntering(false);
-            if (shouldPeek) {
-                triggerPeek(peekDurationMs);
-            }
-        }
-    }, [waves, shouldPeek, peekDurationMs, triggerPeek]);
 
     const handleCardClick = (index: number) => {
         if (!isActive || isTransitioning || isPeeking) return;

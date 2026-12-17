@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { CharItem } from '../../types/kana';
+import React, { useState, useCallback, useMemo, useRef } from 'react';
+import { CharItem, detectKanaCategory } from '../../types/kana';
 import { ChevronsLeft, ChevronLeft, Ban, ChevronRight, ChevronsRight } from 'lucide-react';
 import charsDataRaw from '../../data/chars.json';
 import groupsDataRaw from '../../data/groups.json';
@@ -50,6 +50,16 @@ interface RawGroup {
 const COLOR_NORMAL = { bg: '#FFB7A3', slot: '#C15A3D', text: '#5C3A21' };
 const COLOR_REVERSE = { bg: '#C15A3D', slot: '#FFB7A3', text: '#FFFFFF' };
 
+function pickReplacementTemplate(
+    templates: BoardDefinition[],
+    targetType: 'gyo' | 'dan',
+    usedIds: Set<string>
+): BoardDefinition {
+    const remainingTemplates = templates.filter(t => t.type === targetType && !usedIds.has(t.id));
+    const pool = remainingTemplates.length > 0 ? remainingTemplates : templates.filter(t => t.type === targetType);
+    return pool[Math.floor(Math.random() * pool.length)];
+}
+
 export const FindFillMugenDrill: React.FC<FindFillMugenDrillProps> = ({
     groupChars,
     onCorrect,
@@ -60,13 +70,7 @@ export const FindFillMugenDrill: React.FC<FindFillMugenDrillProps> = ({
     addBonusTime,
 }) => {
     // Detect category (hiragana or katakana)
-    const category = useMemo<'hiragana' | 'katakana'>(() => {
-        if (groupChars && groupChars.length > 0 && (groupChars[0] as any).category) {
-            return (groupChars[0] as any).category as 'hiragana' | 'katakana';
-        }
-        const first = groupChars?.[0]?.k || '';
-        return /[\u30A0-\u30FF]/.test(first) ? 'katakana' : 'hiragana';
-    }, [groupChars]);
+    const category = useMemo<'hiragana' | 'katakana'>(() => detectKanaCategory(groupChars), [groupChars]);
 
     // Build all available board templates dynamically from chars.json and groups.json
     // Includes all category letters: Gojūon, Dakuon & Handakuon, Yōon, and Specials
@@ -144,34 +148,22 @@ export const FindFillMugenDrill: React.FC<FindFillMugenDrillProps> = ({
         };
     }, []);
 
-    const [activeBoards, setActiveBoards] = useState<ActiveBoard[]>([]);
-    const [hiddenBoards, setHiddenBoards] = useState<boolean[]>([false, false, false, false]);
-    const completingBoardsRef = useRef<boolean[]>([false, false, false, false]);
-
-    // Reset boards if category changes
-    useEffect(() => {
-        setActiveBoards([]);
-        setQuestion(null);
-        setHiddenBoards([false, false, false, false]);
-        completingBoardsRef.current = [false, false, false, false];
-        completedCountsRef.current = { gyo: 0, dan: 0 };
-    }, [category]);
-
     // Pick 4 initial unique board templates: 2 gyo (normal) and 2 dan (reverse)
     // Symmetrical layout: Board 0 (Outer Left = Gyō), Board 1 (Inner Left = Dan), Board 2 (Inner Right = Dan), Board 3 (Outer Right = Gyō)
-    useEffect(() => {
-        if (activeBoards.length === 0 && availableBoardTemplates.length > 0) {
-            const gyoPool = availableBoardTemplates.filter(t => t.type === 'gyo').sort(() => 0.5 - Math.random());
-            const danPool = availableBoardTemplates.filter(t => t.type === 'dan').sort(() => 0.5 - Math.random());
-            const picked = [
-                createBoardInstance(gyoPool[0]),
-                createBoardInstance(danPool[0]),
-                createBoardInstance(danPool[1]),
-                createBoardInstance(gyoPool[1]),
-            ];
-            setActiveBoards(picked);
-        }
-    }, [activeBoards.length, availableBoardTemplates, createBoardInstance]);
+    const [activeBoards, setActiveBoards] = useState<ActiveBoard[]>(() => {
+        if (availableBoardTemplates.length === 0) return [];
+        const gyoPool = availableBoardTemplates.filter(t => t.type === 'gyo').sort(() => 0.5 - Math.random());
+        const danPool = availableBoardTemplates.filter(t => t.type === 'dan').sort(() => 0.5 - Math.random());
+        if (gyoPool.length < 2 || danPool.length < 2) return [];
+        return [
+            createBoardInstance(gyoPool[0]),
+            createBoardInstance(danPool[0]),
+            createBoardInstance(danPool[1]),
+            createBoardInstance(gyoPool[1]),
+        ];
+    });
+    const [hiddenBoards, setHiddenBoards] = useState<boolean[]>([false, false, false, false]);
+    const completingBoardsRef = useRef<boolean[]>([false, false, false, false]);
 
     // Parity Tracker: ensures Gyo and Dan complete at an equal rate
     const completedCountsRef = useRef<{ gyo: number; dan: number }>({ gyo: 0, dan: 0 });
@@ -187,7 +179,8 @@ export const FindFillMugenDrill: React.FC<FindFillMugenDrillProps> = ({
     const generateQuestion = useCallback((
         boards: ActiveBoard[], 
         hidden: boolean[], 
-        previousRomaji?: string
+        previousRomaji?: string,
+        counts: { gyo: number; dan: number } = { gyo: 0, dan: 0 }
     ): QuestionData | null => {
         if (boards.length < 4) return null;
 
@@ -210,8 +203,8 @@ export const FindFillMugenDrill: React.FC<FindFillMugenDrillProps> = ({
         // Overlapping characters (e.g. ku in ka-gyo and u-dan) can be placed into either board.
         // If Dan has completed more boards than Gyo, aggressively prioritize Gyo (85%).
         // If Gyo is ahead, boost Dan (65%). If tied, favor Gyo (65%) to neutralize Dan's natural pool advantage.
-        const gyoCompleted = completedCountsRef.current.gyo;
-        const danCompleted = completedCountsRef.current.dan;
+        const gyoCompleted = counts.gyo;
+        const danCompleted = counts.dan;
 
         let gyoWeight = 0.65;
         if (danCompleted > gyoCompleted) {
@@ -271,28 +264,22 @@ export const FindFillMugenDrill: React.FC<FindFillMugenDrillProps> = ({
         };
     }, [category, groupChars]);
 
-    const [question, setQuestion] = useState<QuestionData | null>(null);
-
-    useEffect(() => {
-        if (!question && activeBoards.length === 4) {
-            setQuestion(generateQuestion(activeBoards, hiddenBoards));
-        }
-    }, [question, activeBoards, hiddenBoards, generateQuestion]);
+    const [question, setQuestion] = useState<QuestionData | null>(() =>
+        generateQuestion(activeBoards, [false, false, false, false])
+    );
 
     const handleAction = (actionType: 'discard' | number) => {
         if (!isActive || !question || activeBoards.length < 4) return;
 
-        let nextBoards = [...activeBoards];
-        let nextHidden = [...hiddenBoards];
+        const nextBoards = [...activeBoards];
+        const nextHidden = [...hiddenBoards];
 
         // 1. If any board was hidden from earlier completion, replace with new board of same type
         for (let i = 0; i < 4; i++) {
             if (nextHidden[i]) {
                 const targetType = nextBoards[i].template.type;
                 const usedIds = new Set(nextBoards.map(b => b.template.id));
-                const remainingTemplates = availableBoardTemplates.filter(t => t.type === targetType && !usedIds.has(t.id));
-                const pool = remainingTemplates.length > 0 ? remainingTemplates : availableBoardTemplates.filter(t => t.type === targetType);
-                const newTmpl = pool[Math.floor(Math.random() * pool.length)];
+                const newTmpl = pickReplacementTemplate(availableBoardTemplates, targetType, usedIds);
                 nextBoards[i] = createBoardInstance(newTmpl);
                 nextHidden[i] = false;
                 completingBoardsRef.current[i] = false;
@@ -304,7 +291,7 @@ export const FindFillMugenDrill: React.FC<FindFillMugenDrillProps> = ({
                 // Correct discard! (No board completed, advance to next question)
                 setActiveBoards(nextBoards);
                 setHiddenBoards(nextHidden);
-                setQuestion(generateQuestion(nextBoards, nextHidden, question.char.r));
+                setQuestion(generateQuestion(nextBoards, nextHidden, question.char.r, completedCountsRef.current));
             } else {
                 // Wrong discard (it was a valid placement!)
                 onWrong();
@@ -345,7 +332,7 @@ export const FindFillMugenDrill: React.FC<FindFillMugenDrillProps> = ({
                     setHiddenBoards(nextHidden);
 
                     const futureHidden = nextHidden.map((h, i) => h || completingBoardsRef.current[i]);
-                    setQuestion(generateQuestion(nextBoards, futureHidden, question.char.r));
+                    setQuestion(generateQuestion(nextBoards, futureHidden, question.char.r, completedCountsRef.current));
 
                     setTimeout(() => {
                         setHiddenBoards(prev => {
@@ -359,7 +346,7 @@ export const FindFillMugenDrill: React.FC<FindFillMugenDrillProps> = ({
                 } else {
                     setActiveBoards(nextBoards);
                     setHiddenBoards(nextHidden);
-                    setQuestion(generateQuestion(nextBoards, nextHidden, question.char.r));
+                    setQuestion(generateQuestion(nextBoards, nextHidden, question.char.r, completedCountsRef.current));
                 }
             } else {
                 // Wrong placement!
@@ -543,13 +530,13 @@ export const FindFillMugenDrill: React.FC<FindFillMugenDrillProps> = ({
 
                         {/* Action Buttons using shuriken.svg */}
                         <div className="flex space-x-3 sm:space-x-4 md:space-x-6 mt-10 md:mt-12 2xl:mt-18">
-                            {[
+                            {([
                                 { action: 0, icon: <ChevronsLeft size={28} />, title: "Papan 1 (Kiri Luar)" },
                                 { action: 1, icon: <ChevronLeft size={28} />, title: "Papan 2 (Kiri Dalam)" },
                                 { action: 'discard', icon: <Ban size={24} strokeWidth={2.5} />, title: "Buang / Mismatch" },
                                 { action: 2, icon: <ChevronRight size={28} />, title: "Papan 3 (Kanan Dalam)" },
                                 { action: 3, icon: <ChevronsRight size={28} />, title: "Papan 4 (Kanan Luar)" },
-                            ].map((btn, idx) => {
+                            ] as { action: number | 'discard'; icon: React.ReactNode; title: string }[]).map((btn, idx) => {
                                 const isDiscard = btn.action === 'discard';
                                 const targetBoard = typeof btn.action === 'number' ? activeBoards[btn.action] : null;
                                 const isReverse = targetBoard?.template.type === 'dan';
@@ -560,7 +547,7 @@ export const FindFillMugenDrill: React.FC<FindFillMugenDrillProps> = ({
                                 return (
                                     <button 
                                         key={idx}
-                                        onClick={() => handleAction(btn.action as any)} 
+                                        onClick={() => handleAction(btn.action)} 
                                         disabled={!isActive}
                                         title={btn.title}
                                         className="relative w-12 h-12 md:w-16 md:h-16 flex items-center justify-center transition-transform hover:scale-110 active:scale-95 drop-shadow-md cursor-pointer"

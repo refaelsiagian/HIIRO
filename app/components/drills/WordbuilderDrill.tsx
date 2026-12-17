@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { CharItem } from '../../types/kana';
+import { CharItem, detectKanaCategory } from '../../types/kana';
 import {
     generateWordbuilderGame,
     getNextRefillLetter,
@@ -64,56 +64,36 @@ const WordbuilderDrill: React.FC<WordbuilderDrillProps> = ({
     isActive = true,
 }) => {
     // Detect category (hiragana or katakana)
-    const category = useMemo<'hiragana' | 'katakana'>(() => {
-        if (groupChars && groupChars.length > 0 && (groupChars[0] as any).category) {
-            return (groupChars[0] as any).category as 'hiragana' | 'katakana';
-        }
-        const firstChar = groupChars?.[0]?.k || '';
-        return /[\u30A0-\u30FF]/.test(firstChar) ? 'katakana' : 'hiragana';
-    }, [groupChars]);
+    const category = useMemo<'hiragana' | 'katakana'>(() => detectKanaCategory(groupChars), [groupChars]);
 
-    // Game state
-    const [gameState, setGameState] = useState<WordbuilderGameState | null>(null);
-    const [tiles, setTiles] = useState<GridTile[]>([]);
+    // Game state initialized synchronously so tiles are ready immediately on mount
+    const [gameState] = useState<WordbuilderGameState>(() =>
+        generateWordbuilderGame(category, targetScore)
+    );
+    const [tiles, setTiles] = useState<GridTile[]>(() => gameState.initialTiles);
     const [currentWordIndex, setCurrentWordIndex] = useState(0);
     const [filledSlotCount, setFilledSlotCount] = useState(0);
     const [wrongTileId, setWrongTileId] = useState<number | null>(null);
     const [refillingTileIds, setRefillingTileIds] = useState<Set<number>>(new Set());
 
     // Synchronous refs to prevent refill slot collisions or lost reserve letters during rapid clicks
-    const tilesRef = useRef<GridTile[]>([]);
-    const reserveQueueRef = useRef<string[]>([]);
+    const tilesRef = useRef<GridTile[]>(gameState.initialTiles);
+    const reserveQueueRef = useRef<string[]>(gameState.reserveQueue);
     const clearedCountRef = useRef(0);
     const filledSlotCountRef = useRef(0);
     const isWordCompletingRef = useRef(false);
     const pendingRefillSpotsRef = useRef<Set<number>>(new Set());
     const timeoutsRef = useRef<NodeJS.Timeout[]>([]);
 
-    // Initialize game
+    // Clear pending animations/refill timers on unmount
     useEffect(() => {
-        timeoutsRef.current.forEach(clearTimeout);
-        timeoutsRef.current = [];
-        pendingRefillSpotsRef.current.clear();
-
-        const newGame = generateWordbuilderGame(category, targetScore);
-        tilesRef.current = newGame.initialTiles;
-        reserveQueueRef.current = newGame.reserveQueue;
-        clearedCountRef.current = 0;
-        filledSlotCountRef.current = 0;
-        isWordCompletingRef.current = false;
-
-        setGameState(newGame);
-        setTiles(newGame.initialTiles);
-        setCurrentWordIndex(0);
-        setFilledSlotCount(0);
-        setWrongTileId(null);
-        setRefillingTileIds(new Set());
-
+        const pendingSpots = pendingRefillSpotsRef.current;
         return () => {
             timeoutsRef.current.forEach(clearTimeout);
             timeoutsRef.current = [];
+            pendingSpots.clear();
         };
-    }, [category, targetScore]);
+    }, []);
 
     const currentWord: TargetWord | undefined = gameState?.words[currentWordIndex];
     const fullRomaji = useMemo(() => {

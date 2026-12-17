@@ -14,6 +14,24 @@ export type DrillType =
   | 'under-guidance'
   | 'textbuilder';
 
+export interface DrillOptions {
+  isMulti?: boolean;
+  level?: number;
+  traceSpots?: number;
+  pairsPerWave?: number;
+  waveCount?: number;
+  totalCards?: number;
+  isEndless?: boolean;
+  peekSeconds?: number;
+  totalPairs?: number;
+  columns?: number;
+  matchCount?: number;
+  barIntervalSeconds?: number;
+  totalSlots?: number;
+  maxLives?: number;
+  sentenceCount?: number;
+}
+
 export interface StageConfig {
   id: string;
   displayName: string;
@@ -30,7 +48,7 @@ export interface StageConfig {
     description?: string;
   };
   starThresholds?: [number, number, number];
-  options?: Record<string, any>;
+  options?: DrillOptions;
 }
 
 export type GroupTier = 'regular' | 'shotesto' | 'shiken' | 'daishiken';

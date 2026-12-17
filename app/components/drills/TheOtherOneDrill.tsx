@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { CharItem } from '../../types/kana';
+import React, { useState, useCallback, useMemo } from 'react';
+import { CharItem, detectKanaCategory } from '../../types/kana';
 import { generateTheOtherOneQuestion, TheOtherOneQuestion } from '../../utils/drills/theOtherOneGenerator';
 
 interface TheOtherOneDrillProps {
@@ -26,15 +26,11 @@ const TheOtherOneDrill: React.FC<TheOtherOneDrillProps> = ({
     isActive = true,
 }) => {
     // Detect category (hiragana or katakana)
-    const category = useMemo<'hiragana' | 'katakana'>(() => {
-        if (groupChars && groupChars.length > 0 && (groupChars[0] as any).category) {
-            return (groupChars[0] as any).category as 'hiragana' | 'katakana';
-        }
-        const firstChar = groupChars?.[0]?.k || '';
-        return /[\u30A0-\u30FF]/.test(firstChar) ? 'katakana' : 'hiragana';
-    }, [groupChars]);
+    const category = useMemo<'hiragana' | 'katakana'>(() => detectKanaCategory(groupChars), [groupChars]);
 
-    const [question, setQuestion] = useState<TheOtherOneQuestion | null>(null);
+    const [question, setQuestion] = useState<TheOtherOneQuestion | null>(() =>
+        generateTheOtherOneQuestion(category)
+    );
     const [selectedSlotIndex, setSelectedSlotIndex] = useState<number | null>(null);
     const [selectedOptionIndex, setSelectedOptionIndex] = useState<number | null>(null);
     const [isAnswering, setIsAnswering] = useState(false);
@@ -45,13 +41,6 @@ const TheOtherOneDrill: React.FC<TheOtherOneDrillProps> = ({
         setSelectedOptionIndex(null);
         setIsAnswering(false);
     }, [category]);
-
-    // Initial question load
-    useEffect(() => {
-        if (!question) {
-            setQuestion(generateTheOtherOneQuestion(category));
-        }
-    }, [question, category]);
 
     // Handle Type 1 click (Odd-one-out)
     const handleSlotClick = (index: number, isOdd?: boolean) => {

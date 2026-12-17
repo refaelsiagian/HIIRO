@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Star, BookOpen } from 'lucide-react';
@@ -8,19 +8,15 @@ import { useGameStore } from '../../store/useGameStore';
 import typesDataRaw from '../../data/types.json';
 import { SECTIONS_CONFIG } from '../../data/levels/index';
 import { resolveSection } from '../../utils/levelResolver';
+import { RawType } from '../../types/kana';
 
 const SectionSelection: React.FC = () => {
     const params = useParams();
     const category = params.category as 'hiragana' | 'katakana';
     const { getGroupStars } = useGameStore();
-    const [isMounted, setIsMounted] = useState(false);
-
-    useEffect(() => {
-        setIsMounted(true);
-    }, []);
 
     const catTypes = useMemo(() => {
-        const types = (typesDataRaw as any[]).filter(t => t.category === category);
+        const types = (typesDataRaw as RawType[]).filter(t => t.category === category);
         return [
             ...types,
             {

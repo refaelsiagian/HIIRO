@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { CharItem } from '../../types/kana';
 
 interface FillTraceDrillProps {
@@ -18,8 +18,8 @@ const FillTraceDrill: React.FC<FillTraceDrillProps> = ({ groupChars, onCorrect, 
     const createNewQuestionData = useCallback((chars: CharItem[]) => {
         if (!chars || chars.length === 0) return { newSequence: [], newFillOrder: [], newOptions: [] };
         
-        let pool = [...chars];
-        let seq: CharItem[] = [];
+        const pool = [...chars];
+        const seq: CharItem[] = [];
         let lastKana: string | null = null;
         
         for (let i = 0; i < sequenceLength; i++) {

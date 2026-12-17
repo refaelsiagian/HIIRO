@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useGameStore } from '../../../store/useGameStore';
 import { Star, Lock, ArrowLeft, HelpCircle } from 'lucide-react';
@@ -17,15 +17,9 @@ import { getTierTheme } from '../../../data/theme/tierThemes';
 
 const StageSelection: React.FC = () => {
     const params = useParams();
-    const router = useRouter();
     const category = params.category as 'hiragana' | 'katakana';
     const groupId = params.groupId as string;
     const { progress, petals, highestPetals, setIsQuizActive } = useGameStore();
-    const [isMounted, setIsMounted] = useState(false);
-
-    useEffect(() => {
-        setIsMounted(true);
-    }, []);
 
     const [isSansSerif, setIsSansSerif] = useState(false);
     const [selectedCharIndex, setSelectedCharIndex] = useState(0);
@@ -88,7 +82,6 @@ const StageSelection: React.FC = () => {
     }
 
     const tier = level.tier;
-    const isExam = tier !== 'regular';
 
     const activeStages = level.gameModes;
     const displayChars = level.chars.length > 0 ? level.chars : [{ k: '?', r: 'test' }];

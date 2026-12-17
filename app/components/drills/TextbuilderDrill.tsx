@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { CharItem } from '../../types/kana';
+import { CharItem, detectKanaCategory } from '../../types/kana';
 import { ChevronsUp, ChevronsDown, Check, RotateCcw } from 'lucide-react';
 import {
     generateTextbuilderStory,
@@ -32,23 +32,16 @@ interface TextbuilderDrillProps {
  */
 const TextbuilderDrill: React.FC<TextbuilderDrillProps> = ({
     groupChars,
-    targetScore = 8,
     onCorrect,
     onWrong,
     isSansSerif,
     isActive = true,
 }) => {
     // Detect category (hiragana or katakana)
-    const category = useMemo<'hiragana' | 'katakana'>(() => {
-        if (groupChars && groupChars.length > 0 && (groupChars[0] as any).category) {
-            return (groupChars[0] as any).category as 'hiragana' | 'katakana';
-        }
-        const firstChar = groupChars?.[0]?.k || '';
-        return /[\u30A0-\u30FF]/.test(firstChar) ? 'katakana' : 'hiragana';
-    }, [groupChars]);
+    const category = useMemo<'hiragana' | 'katakana'>(() => detectKanaCategory(groupChars), [groupChars]);
 
     // 1. Story session state
-    const [story, setStory] = useState<TextbuilderStory | null>(() => {
+    const [story] = useState<TextbuilderStory | null>(() => {
         return generateTextbuilderStory(category);
     });
 

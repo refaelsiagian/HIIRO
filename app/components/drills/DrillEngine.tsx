@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useGameStore } from '../../store/useGameStore';
-import { Pause, Heart, ArrowLeft, Ban, Clock } from 'lucide-react';
+import { Pause, Heart, Ban, Clock } from 'lucide-react';
 import { CountdownOverlay } from './overlays/CountdownOverlay';
 import { PostGameOverlay } from './overlays/PostGameOverlay';
 import { PauseOverlay } from './overlays/PauseOverlay';
@@ -34,7 +33,7 @@ interface DrillEngineProps {
         isActive?: boolean;
         addBonusTime?: (seconds?: number) => void;
     }) => React.ReactNode;
-    onClose: (postGameData?: any) => void;
+    onClose: () => void;
     isSansSerif: boolean;
     onToggleSansSerif: () => void;
 }
@@ -44,7 +43,6 @@ const DrillEngine: React.FC<DrillEngineProps> = ({
     section,
     groupId,
     stageId,
-    mode,
     maxTime,
     maxLives,
     targetScore,
@@ -58,7 +56,10 @@ const DrillEngine: React.FC<DrillEngineProps> = ({
     onToggleSansSerif
 }) => {
     const isEndless = engineMode === 'endless';
-    const thresholds: [number, number, number] = starThresholds || [20, 40, 60];
+    const thresholds = useMemo<[number, number, number]>(
+        () => starThresholds || [20, 40, 60],
+        [starThresholds]
+    );
 
     const { completeStage, failStage, petals, highestPetals } = useGameStore();
     const currentPetals = petals[category]?.[section]?.[groupId]?.[stageId] || 0;
@@ -67,14 +68,17 @@ const DrillEngine: React.FC<DrillEngineProps> = ({
     const [timeLeft, setTimeLeft] = useState(maxTime);
     const [lives, setLives] = useState(maxLives);
     const [score, setScore] = useState(0);
-    const scoreRef = useRef(0);
     const [gameState, setGameState] = useState<'ready' | 'playing' | 'finished'>('ready');
-    const [starsEarned, setStarsEarned] = useState(0);
     const [isPaused, setIsPaused] = useState(false);
     const [hasPaused, setHasPaused] = useState(false);
     const [isClosingOverlay, setIsClosingOverlay] = useState(false);
     const [resetKey, setResetKey] = useState(0);
     const [bonusNotification, setBonusNotification] = useState<{ id: number; text: string } | null>(null);
+    const latestStatsRef = useRef({ score: 0, lives: maxLives, timeLeft: maxTime });
+
+    useEffect(() => {
+        latestStatsRef.current = { score, lives, timeLeft };
+    }, [score, lives, timeLeft]);
 
     const triggerBonusTime = useCallback((seconds?: number) => {
         const bonusAmount = seconds !== undefined ? seconds : (bonusTime?.addSeconds ?? 5);
@@ -92,6 +96,36 @@ const DrillEngine: React.FC<DrillEngineProps> = ({
     const finalRoom = getTierTheme(cat, 'daishiken').room;
     const activeRoom = isFinal ? finalRoom : room;
 
+    const finishGame = useCallback((success: boolean, finalStats: { score: number; lives: number; timeLeft: number }) => {
+        setGameState('finished');
+
+        if (isEndless) {
+            let stars = 0;
+            if (finalStats.score >= thresholds[2]) stars = 3;
+            else if (finalStats.score >= thresholds[1]) stars = 2;
+            else if (finalStats.score >= thresholds[0]) stars = 1;
+
+            if (stars >= 1) {
+                completeStage(category, section, groupId, stageId, stars, finalStats.score);
+            } else {
+                failStage(category, section, groupId, stageId);
+            }
+        } else {
+            if (!success) {
+                failStage(category, section, groupId, stageId);
+            } else {
+                let stars = 0;
+                const timeThreshold = maxTime >= 30 ? 15 : maxTime / 2;
+
+                if (success) stars += 1;
+                if (finalStats.lives === maxLives) stars += 1;
+                if (finalStats.timeLeft >= timeThreshold) stars += 1;
+
+                completeStage(category, section, groupId, stageId, stars, finalStats.score);
+            }
+        }
+    }, [isEndless, thresholds, category, section, groupId, stageId, maxLives, maxTime, failStage, completeStage]);
+
     useEffect(() => {
         if (gameState === 'ready') {
             const t1 = setTimeout(() => {
@@ -107,76 +141,47 @@ const DrillEngine: React.FC<DrillEngineProps> = ({
         if (gameState !== 'playing' || isPaused) return;
 
         const timer = setInterval(() => {
-            setTimeLeft(prev => Math.max(0, prev - 1));
+            const { score: curScore, lives: curLives, timeLeft: curTime } = latestStatsRef.current;
+            if (curLives <= 0 || (!isEndless && curScore >= targetScore)) {
+                clearInterval(timer);
+                return;
+            }
+            const nextTime = Math.max(0, curTime - 1);
+            setTimeLeft(nextTime);
+            if (nextTime <= 0) {
+                clearInterval(timer);
+                finishGame(false, { score: curScore, lives: curLives, timeLeft: 0 });
+            }
         }, 1000);
 
         return () => clearInterval(timer);
-    }, [gameState, isPaused]);
-
-    const handleGameOver = useCallback((success: boolean) => {
-        setGameState('finished');
-
-        if (isEndless) {
-            let stars = 0;
-            if (score >= thresholds[2]) stars = 3;
-            else if (score >= thresholds[1]) stars = 2;
-            else if (score >= thresholds[0]) stars = 1;
-
-            setStarsEarned(stars);
-            if (stars >= 1) {
-                completeStage(category, section, groupId, stageId, stars, score);
-            } else {
-                failStage(category, section, groupId, stageId);
-            }
-        } else {
-            if (!success) {
-                failStage(category, section, groupId, stageId);
-                setStarsEarned(0);
-            } else {
-                let stars = 0;
-                const timeThreshold = maxTime >= 30 ? 15 : maxTime / 2;
-                
-                if (success) stars += 1;
-                if (lives === maxLives) stars += 1;
-                if (timeLeft >= timeThreshold) stars += 1;
-
-                setStarsEarned(stars);
-                completeStage(category, section, groupId, stageId, stars, score);
-            }
-        }
-    }, [isEndless, thresholds, category, section, groupId, stageId, maxLives, maxTime, score, lives, timeLeft, failStage, completeStage]);
-
-    useEffect(() => {
-        if (gameState !== 'playing') return;
-
-        if (isEndless) {
-            if (lives <= 0 || timeLeft <= 0) {
-                handleGameOver(false);
-            }
-        } else {
-            if (score >= targetScore) {
-                handleGameOver(true);
-            } else if (lives <= 0 || timeLeft <= 0) {
-                handleGameOver(false);
-            }
-        }
-    }, [score, lives, timeLeft, targetScore, gameState, isEndless, handleGameOver]);
+    }, [gameState, isPaused, isEndless, targetScore, finishGame]);
 
     const handleCorrect = useCallback(() => {
-        if (gameState !== 'playing') return;
-        const nextScore = scoreRef.current + 1;
-        scoreRef.current = nextScore;
+        if (gameState !== 'playing' || lives <= 0) return;
+        if (!isEndless && score >= targetScore) return;
+        const nextScore = score + 1;
         setScore(nextScore);
+
+        if (!isEndless && nextScore >= targetScore) {
+            finishGame(true, { score: nextScore, lives, timeLeft });
+            return;
+        }
 
         if (isEndless && bonusTime?.everyAnswers && nextScore % bonusTime.everyAnswers === 0) {
             triggerBonusTime(bonusTime.addSeconds);
         }
-    }, [gameState, isEndless, bonusTime, triggerBonusTime]);
+    }, [gameState, score, lives, timeLeft, targetScore, isEndless, bonusTime, triggerBonusTime, finishGame]);
 
     const handleWrong = useCallback(() => {
-        if (gameState !== 'playing') return;
-        setLives(prev => prev - 1);
-    }, [gameState]);
+        if (gameState !== 'playing' || lives <= 0) return;
+        if (!isEndless && score >= targetScore) return;
+        const nextLives = Math.max(0, lives - 1);
+        setLives(nextLives);
+        if (nextLives <= 0) {
+            finishGame(false, { score, lives: 0, timeLeft });
+        }
+    }, [gameState, score, lives, timeLeft, isEndless, targetScore, finishGame]);
 
 
     const handleFinishedClose = () => {
@@ -188,11 +193,9 @@ const DrillEngine: React.FC<DrillEngineProps> = ({
 
     const handleFinishedReload = () => {
         // Reset all state instantly
-        scoreRef.current = 0;
         setTimeLeft(maxTime);
         setLives(maxLives);
         setScore(0);
-        setStarsEarned(0);
         setIsPaused(false);
         setHasPaused(false);
         setGameState('ready');

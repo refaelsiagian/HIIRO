@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { CharItem } from '../../types/kana';
 import { Circle, X } from 'lucide-react';
 
@@ -49,7 +49,7 @@ const CheckTruthDrill: React.FC<CheckTruthDrillProps> = ({ groupChars, onCorrect
             const isMismatch = Math.random() < 0.4; // 40% chance of mismatch
             let romaji = char.r;
             if (isMismatch && groupChars.length > 1) {
-                let options = groupChars.filter(c => c.r !== char.r);
+                const options = groupChars.filter(c => c.r !== char.r);
                 romaji = options[Math.floor(Math.random() * options.length)].r;
             }
             return {
@@ -95,12 +95,6 @@ const CheckTruthDrill: React.FC<CheckTruthDrillProps> = ({ groupChars, onCorrect
 
     const [question, setQuestion] = useState(() => generateQuestion());
 
-    useEffect(() => {
-        if (isActive && !question) {
-            setQuestion(generateQuestion());
-        }
-    }, [isActive, question, generateQuestion]);
-
     const handleAnswer = (userAnswer: boolean) => {
         if (!isActive || !question) return;
 
@@ -138,7 +132,7 @@ const CheckTruthDrill: React.FC<CheckTruthDrillProps> = ({ groupChars, onCorrect
 
                 {/* Statement */}
                 <div className="mb-4 sm:mb-5 md:mb-6 text-center">
-                    <p className="text-xl sm:text-2xl md:text-2xl font-bold">"{question.statementText}"</p>
+                    <p className="text-xl sm:text-2xl md:text-2xl font-bold">&ldquo;{question.statementText}&rdquo;</p>
                 </div>
 
                 {/* Buttons */}

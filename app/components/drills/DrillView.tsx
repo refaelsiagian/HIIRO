@@ -16,18 +16,33 @@ import UnderGuidanceDrill from './UnderGuidanceDrill';
 import TextbuilderDrill from './TextbuilderDrill';
 import { getResolvedLevelById } from '../../utils/levelResolver';
 import { SECTIONS_CONFIG } from '../../data/levels/index';
+import { CharItem } from '../../types/kana';
+import { DrillOptions } from '../../types/levels';
+
+export interface DrillStageComponentProps extends DrillOptions {
+    groupChars: CharItem[];
+    targetScore?: number;
+    onCorrect: () => void;
+    onWrong: () => void;
+    isSansSerif?: boolean;
+    onToggleSansSerif?: () => void;
+    isMulti?: boolean;
+    isActive?: boolean;
+    bonusSeconds?: number;
+    addBonusTime?: (seconds?: number) => void;
+}
 
 interface DrillViewProps {
     category: 'hiragana' | 'katakana';
     groupId: string;
     stageId: string;
     mode: string;
-    onClose: (data?: any) => void;
+    onClose: () => void;
     isSansSerif: boolean;
     onToggleSansSerif: () => void;
 }
 
-const DRILL_REGISTRY: Record<string, React.ComponentType<any>> = {
+const DRILL_REGISTRY: Record<string, React.ComponentType<DrillStageComponentProps>> = {
     'true-false': TrueFalseDrill,
     'true-false-multi': TrueFalseDrill,
     'sequence': SequenceDrill,
@@ -93,7 +108,8 @@ export default function DrillView({ category, groupId, stageId, mode, onClose, i
             onToggleSansSerif={onToggleSansSerif}
         >
             {({ onCorrect, onWrong, isSansSerif, onToggleSansSerif, isActive, addBonusTime }) => (
-                <GameComponent 
+                <GameComponent
+                    key={`${category}-${groupId}-${stageId}`}
                     groupChars={level.chars} 
                     targetScore={targetScore}
                     onCorrect={onCorrect} 

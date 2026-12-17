@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { CharItem } from '../../types/kana';
+import { CharItem, detectKanaCategory } from '../../types/kana';
 import { Check, RotateCcw } from 'lucide-react';
 import {
     generateUnderGuidanceQuestion,
@@ -28,20 +28,13 @@ interface UnderGuidanceDrillProps {
  */
 const UnderGuidanceDrill: React.FC<UnderGuidanceDrillProps> = ({
     groupChars,
-    targetScore = 8,
     onCorrect,
     onWrong,
     isSansSerif,
     isActive = true,
 }) => {
     // Detect category (hiragana or katakana)
-    const category = useMemo<'hiragana' | 'katakana'>(() => {
-        if (groupChars && groupChars.length > 0 && (groupChars[0] as any).category) {
-            return (groupChars[0] as any).category as 'hiragana' | 'katakana';
-        }
-        const firstChar = groupChars?.[0]?.k || '';
-        return /[\u30A0-\u30FF]/.test(firstChar) ? 'katakana' : 'hiragana';
-    }, [groupChars]);
+    const category = useMemo<'hiragana' | 'katakana'>(() => detectKanaCategory(groupChars), [groupChars]);
 
     // Initialize synchronously on mount so it's already rendered during "Bersiap"
     const [question, setQuestion] = useState<UnderGuidanceQuestion | null>(() => {
@@ -76,12 +69,12 @@ const UnderGuidanceDrill: React.FC<UnderGuidanceDrillProps> = ({
     };
 
     // Handle removing the last token
-    const handleRemoveLast = () => {
+    const handleRemoveLast = useCallback(() => {
         if (!isActive || isAnswering || selectedTokens.length === 0) return;
 
         setSelectedTokens(prev => prev.slice(0, -1));
         setValidationState('idle');
-    };
+    }, [isActive, isAnswering, selectedTokens.length]);
 
     // Handle reset (clears the sentence)
     const handleReset = () => {
@@ -135,7 +128,7 @@ const UnderGuidanceDrill: React.FC<UnderGuidanceDrillProps> = ({
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [question, selectedTokens, isAnswering, handleCheck]);
+    }, [question, selectedTokens, isAnswering, handleCheck, handleRemoveLast]);
 
     if (!question) {
         return (

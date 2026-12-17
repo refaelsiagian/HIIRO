@@ -10,7 +10,6 @@ import {
     restoreGuestData
 } from '../../lib/supabase/syncProgress';
 import { SyncConfirmModal } from './SyncConfirmModal';
-import { useGameStore } from '../store/useGameStore';
 import type { User } from '@supabase/supabase-js';
 
 export const AuthButton: React.FC = () => {
@@ -42,7 +41,8 @@ export const AuthButton: React.FC = () => {
 
         checkUser();
 
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+            if (event === 'INITIAL_SESSION') return;
             const currentUser = session?.user ?? null;
             setUser(currentUser);
             setLoading(false);

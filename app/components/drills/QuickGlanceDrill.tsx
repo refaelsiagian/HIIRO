@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { CharItem } from '../../types/kana';
 import GlanceTimerBar from './GlanceTimerBar';
 
@@ -59,9 +59,9 @@ const QuickGlanceDrill: React.FC<QuickGlanceDrillProps> = ({
     }, [groupChars]);
 
     const initializeBoard = useCallback(() => {
-        let initialPairs: PairData[] = [];
+        const initialPairs: PairData[] = [];
         
-        let matchIndices = new Set<number>();
+        const matchIndices = new Set<number>();
         let attempts = 0;
         
         while(matchIndices.size < matchCount && attempts < 1000) {
@@ -90,13 +90,6 @@ const QuickGlanceDrill: React.FC<QuickGlanceDrillProps> = ({
 
     const [pairs, setPairs] = useState<PairData[]>(() => initializeBoard());
     const [resetSignal, setResetSignal] = useState(0);
-
-    // Initialize board if empty
-    useEffect(() => {
-        if (pairs.length === 0) {
-            setPairs(initializeBoard());
-        }
-    }, [pairs.length, initializeBoard]);
 
     const handlePairClick = (index: number) => {
         if (!isActive) return;

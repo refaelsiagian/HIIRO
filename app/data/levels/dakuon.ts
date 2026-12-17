@@ -3,7 +3,6 @@ import {
   NORMAL_STAGES_PRESET,
   SHOTESTO_STAGES_PRESET,
   SHIKEN_STAGES_PRESET,
-  DAISHIKEN_STAGES_PRESET,
 } from '../presets/stagePresets';
 
 export const DAKUON_LEVEL_DEFINITIONS: SectionLevelDefinition = {

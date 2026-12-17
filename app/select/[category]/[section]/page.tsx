@@ -11,12 +11,13 @@ import { SECTIONS_CONFIG } from '../../../data/levels/index';
 import { resolveSection } from '../../../utils/levelResolver';
 import { getTierTheme } from '../../../data/theme/tierThemes';
 import typesDataRaw from '../../../data/types.json';
+import { RawType } from '../../../types/kana';
 
 const GroupSelection: React.FC = () => {
     const params = useParams();
     const category = params.category as 'hiragana' | 'katakana';
     const section = params.section as string;
-    const { getGroupStars, getGroupHighestPetals, getSectionStars, getSectionHighestPetals, progress } = useGameStore();
+    const { getGroupStars, getSectionStars, getSectionHighestPetals, progress } = useGameStore();
     const [isMounted, setIsMounted] = useState(false);
 
     useEffect(() => {
@@ -30,7 +31,7 @@ const GroupSelection: React.FC = () => {
     }, [sectionDef, category]);
 
     // Subtitle from types.json for kana typography
-    const typeMeta = (typesDataRaw as any[]).find(t => t.id === section && t.category === category);
+    const typeMeta = (typesDataRaw as RawType[]).find(t => t.id === section && t.category === category);
 
     if (!resolvedSection) {
         return <div className="min-h-screen flex items-center justify-center font-bold text-slate-400">Bagian tidak ditemukan...</div>;

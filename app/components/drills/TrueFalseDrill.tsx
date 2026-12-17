@@ -194,7 +194,7 @@ const TrueFalseDrill: React.FC<TrueFalseProps> = ({
                         onClick={() => handleAnswer(true)}
                         disabled={!isActive}
                         className="w-18 h-18 sm:w-20 sm:h-20 md:w-22 md:h-22 bg-[#FFB7A3] text-[#5C3A21] rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-transform drop-shadow-lg cursor-pointer"
-                        aria-label="True"
+                        aria-label="Benar"
                     >
                         <Circle className="w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11" strokeWidth={2.5} />
                     </button>
@@ -202,7 +202,7 @@ const TrueFalseDrill: React.FC<TrueFalseProps> = ({
                         onClick={() => handleAnswer(false)}
                         disabled={!isActive}
                         className="w-18 h-18 sm:w-20 sm:h-20 md:w-22 md:h-22 bg-[#FFB7A3] text-[#5C3A21] rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-transform drop-shadow-lg cursor-pointer"
-                        aria-label="False"
+                        aria-label="Salah"
                     >
                         <X className="w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12" strokeWidth={2.5} />
                     </button>

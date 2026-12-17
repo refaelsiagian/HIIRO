@@ -1,14 +1,14 @@
-const fs = require('fs');
+import fs from 'node:fs';
 
 function convert(file, name) {
-    let content = fs.readFileSync(file, 'utf8');
-    const pathRegex = /<path d=\"([^\"]+)\" fill=\"black\"\/>/g;
+    const content = fs.readFileSync(file, 'utf8');
+    const pathRegex = /<path d="([^"]+)" fill="black"\/>/g;
     const matches = [...content.matchAll(pathRegex)];
-    
+
     if (matches.length >= 2) {
         const d1 = matches[0][1]; // The rectangle
         const d2 = matches[1][1]; // The jagged edge
-        
+
         const componentCode = `import React from 'react';
 
 export const ${name}: React.FC<{ bgColor: string; borderColor: string; className?: string }> = ({ bgColor, borderColor, className }) => (

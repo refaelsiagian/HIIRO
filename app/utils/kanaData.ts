@@ -3,7 +3,6 @@ import groupsDataRaw from '../data/groups.json';
 import typesDataRaw from '../data/types.json';
 import { 
     KanaMetadata, 
-    TypeData, 
     GroupData, 
     CharItem, 
     RawChar, 

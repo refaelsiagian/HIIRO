@@ -23,10 +23,12 @@ export const GlanceTimerBar: React.FC<GlanceTimerBarProps> = ({
 }) => {
     const barRef = useRef<HTMLDivElement>(null);
     const durationMsRef = useRef<number>(durationMs);
-    durationMsRef.current = durationMs;
+    useEffect(() => {
+        durationMsRef.current = durationMs;
+    }, [durationMs]);
 
     const timeLeftMsRef = useRef<number>(durationMs);
-    const lastFrameTimeRef = useRef<number>(Date.now());
+    const lastFrameTimeRef = useRef<number>(0);
     const rafIdRef = useRef<number | null>(null);
 
     const modeRef = useRef<'running' | 'rewinding'>('running');
@@ -35,7 +37,9 @@ export const GlanceTimerBar: React.FC<GlanceTimerBarProps> = ({
     const currentPercentRef = useRef<number>(0);
 
     const onTimeoutRef = useRef(onTimeout);
-    onTimeoutRef.current = onTimeout;
+    useEffect(() => {
+        onTimeoutRef.current = onTimeout;
+    }, [onTimeout]);
 
     // Trigger rewind on external resetSignal changes (clicks / matches)
     const isInitialMount = useRef(true);

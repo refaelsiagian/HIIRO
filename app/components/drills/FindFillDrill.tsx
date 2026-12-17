@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { CharItem } from '../../types/kana';
 import { ChevronsLeft, ChevronLeft, Ban, ChevronRight, ChevronsRight } from 'lucide-react';
 
@@ -58,36 +58,28 @@ const FindFillDrill: React.FC<FindFillDrillProps> = ({ groupChars, onCorrect, on
         let romaji = char.r;
         
         if (isMismatch && groupChars.length > 1) {
-            let options = groupChars.filter(c => c.r !== char.r);
+            const options = groupChars.filter(c => c.r !== char.r);
             romaji = options[Math.floor(Math.random() * options.length)].r;
         }
 
         return { char, romaji, isMatch: !isMismatch };
     }, [groupChars]);
 
-    const [boards, setBoards] = useState<CharItem[][]>([]);
+    const [boards, setBoards] = useState<CharItem[][]>(() => [
+        generatePrefilledBoard(),
+        generatePrefilledBoard(),
+        generatePrefilledBoard(),
+        generatePrefilledBoard()
+    ]);
     const [hiddenBoards, setHiddenBoards] = useState<boolean[]>([false, false, false, false]);
-    const [question, setQuestion] = useState(generateQuestion([], [false, false, false, false]));
+    const [question, setQuestion] = useState(() => generateQuestion(boards, [false, false, false, false]));
     const completingBoardsRef = useRef<boolean[]>([false, false, false, false]);
-
-    useEffect(() => {
-        if (boards.length === 0) {
-            const initialBoards = [
-                generatePrefilledBoard(),
-                generatePrefilledBoard(),
-                generatePrefilledBoard(),
-                generatePrefilledBoard()
-            ];
-            setBoards(initialBoards);
-            setQuestion(generateQuestion(initialBoards, [false, false, false, false]));
-        }
-    }, [boards.length, generatePrefilledBoard, generateQuestion]);
 
     const handleAction = (actionType: 'discard' | number) => {
         if (!isActive || !question) return;
 
-        let newBoards = [...boards];
-        let newHidden = [...hiddenBoards];
+        const newBoards = [...boards];
+        const newHidden = [...hiddenBoards];
 
         // If any board is hidden (cleared previously), restore it FIRST
         for (let i = 0; i < 4; i++) {
@@ -313,16 +305,16 @@ const FindFillDrill: React.FC<FindFillDrillProps> = ({ groupChars, onCorrect, on
 
                         {/* Buttons */}
                         <div className="flex space-x-4 md:space-x-6 mt-10 md:mt-12 2xl:mt-20">
-                            {[
+                            {([
                                 { action: 0, icon: <ChevronsLeft size={28} /> },
                                 { action: 1, icon: <ChevronLeft size={28} /> },
                                 { action: 'discard', icon: <Ban size={24} strokeWidth={2.5} /> },
                                 { action: 2, icon: <ChevronRight size={28} /> },
                                 { action: 3, icon: <ChevronsRight size={28} /> },
-                            ].map((btn, idx) => (
+                            ] as { action: number | 'discard'; icon: React.ReactNode }[]).map((btn, idx) => (
                                 <button 
                                     key={idx}
-                                    onClick={() => handleAction(btn.action as any)} 
+                                    onClick={() => handleAction(btn.action)} 
                                     className="relative w-12 h-12 md:w-16 md:h-16 flex items-center justify-center transition-transform hover:scale-110 active:scale-95 drop-shadow-md cursor-pointer"
                                 >
                                     <div 
